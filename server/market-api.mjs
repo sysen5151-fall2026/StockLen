@@ -101,7 +101,10 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
   async function news(query, key, now) {
     const day = query.get('date');
     const lastDay = parseDay(day || easternDate(now));
-    const firstDay = day ? lastDay : new Date(+lastDay - 6 * dayMs);
+    const firstDay = query.has('from') ? parseDay(query.get('from')) : day ? lastDay : new Date(+lastDay - 6 * dayMs);
+    if (+firstDay > +lastDay || +lastDay - +firstDay > 30 * dayMs || dateKey(lastDay) > easternDate(now)) {
+      throw new ApiError(400, 'Choose a news range of at most 31 days ending no later than today.');
+    }
     const start = easternMidnight(firstDay);
     const end = easternMidnight(new Date(+lastDay + dayMs));
     const ticker = query.get('ticker');
@@ -143,8 +146,8 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     const eventDate = parseDay(query.get('date'));
     const horizon = Number(query.get('horizon'));
     const selected = [...new Set((query.get('symbols') ?? '').split(','))];
-    if (!horizons.includes(horizon) || selected.length < 2 || selected.length > eligible.size
-      || selected.some(symbol => !eligible.has(symbol))) throw new ApiError(400, 'Select 2–100 eligible stocks and a valid window.');
+    if (!horizons.includes(horizon) || selected.length < 1 || selected.length > eligible.size
+      || selected.some(symbol => !eligible.has(symbol))) throw new ApiError(400, 'Select 1–100 eligible stocks and a valid window.');
     const requested = new Set(['SPY', ...selected]);
     const today = easternDate(now);
     if (dateKey(eventDate) >= today) throw new ApiError(422, 'Choose a historical event date with completed trading sessions.');
@@ -182,9 +185,26 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     return { sessions: [before, ...after] };
   }
 
+  async function history(query, key, now) {
+    const ticker = query.get('ticker');
+    const from = parseDay(query.get('from'));
+    const to = parseDay(query.get('to'));
+    if (!eligible.has(ticker) || +from > +to || +to - +from > 30 * dayMs || dateKey(to) > easternDate(now)) {
+      throw new ApiError(400, 'Choose an eligible stock and a range of at most 31 days ending no later than today.');
+    }
+    const payload = await get('/v2/aggs/ticker/' + ticker.replace('-', '.') + '/range/1/day/' + dateKey(from) + '/' + dateKey(to), {
+      adjusted: 'true', sort: 'asc', limit: '100',
+    }, key);
+    const bars = (payload.results ?? []).flatMap(({t, c}) => Number.isFinite(t) && Number.isFinite(c) && c > 0
+      ? [{day:easternDate(new Date(t)), close:c}] : [])
+      .filter(bar => bar.day >= dateKey(from) && bar.day <= dateKey(to))
+      .sort((a,b)=>a.day.localeCompare(b.day));
+    return {bars};
+  }
+
   return async function route(request, env, now = new Date()) {
     const url = new URL(request.url);
-    if (!['/api/news', '/api/market-window'].includes(url.pathname)) return null;
+    if (!['/api/news', '/api/market-window', '/api/history'].includes(url.pathname)) return null;
     if (request.method !== 'GET') return Response.json({ error: 'Method not allowed.' }, { status: 405 });
     if (!env.MASSIVE_API_KEY) {
       return Response.json({ error: 'The licensed market data connection is awaiting setup. This site does not use demo data.' }, { status: 503 });
@@ -192,7 +212,9 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     try {
       const data = url.pathname === '/api/news'
         ? await news(url.searchParams, env.MASSIVE_API_KEY, now)
-        : await window(url.searchParams, env.MASSIVE_API_KEY, now);
+        : url.pathname === '/api/history'
+          ? await history(url.searchParams, env.MASSIVE_API_KEY, now)
+          : await window(url.searchParams, env.MASSIVE_API_KEY, now);
       return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 502;

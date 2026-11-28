@@ -1,6 +1,6 @@
 import { universe } from './universe.mjs';
 import { hydrateSessions, rankReaction } from './event-ranking.mjs';
-import { analyzeNews, compareNewsEvidence, explainAvailableEvidence, predictNewsOutlook, compareOutlookWithActual, refineNewsOutlook } from './news-ai.mjs';
+import { analyzeNews, compareNewsEvidence, explainAvailableEvidence } from './news-ai.mjs';
 
 const get = id => document.getElementById(id);
 const form = get('news-search');
@@ -12,13 +12,8 @@ const points = value => `${(100 * value).toFixed(2)} pp`;
 const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 let market = new Map();
 let currentRanking = null;
-let currentForecast = null;
-const outlookLabels = {
-  outperformance: 'Likely outperform',
-  underperformance: 'Likely underperform',
-  neutral: 'Neutral signal',
-  insufficient: 'Insufficient evidence',
-};
+let mode = 'event';
+let studySequence = 0;
 let newsSequence = 0;
 let rankingSequence = 0;
 let articles = [];
@@ -44,10 +39,6 @@ function clearRanking() {
   get('rank-button').disabled = false;
   get('rank-content').hidden = true;
   get('rankings').hidden = true;
-  get('forecast').hidden = true;
-  get('actual-button').disabled = false;
-  currentForecast = null;
-  get('forecast-status').textContent = '';
   get('stock-details').hidden = true;
   status.textContent = 'Run the ranking for the current inputs.';
   currentRanking = null;
@@ -120,12 +111,20 @@ async function queryApi(path, params) {
 function showSource() {
   const source = get('article-source');
   source.replaceChildren();
-  get('analysis-workspace').hidden = !selectedArticle;
+  get('event-date').value = '';
+  get('analysis-workspace').hidden = mode === 'event' && !selectedArticle;
+  get('event-window').hidden = !selectedArticle;
+  get('event-date-label').hidden = !selectedArticle;
+  get('rank-button').hidden = !selectedArticle;
+  get('selected-story-heading').parentElement.hidden = !selectedArticle;
   if (!selectedArticle) return;
   const link = element('a', selectedArticle.publisher ? 'Read at ' + selectedArticle.publisher : 'Read original story');
   link.href = selectedArticle.url;
   link.referrerPolicy = 'no-referrer';
-  source.append(element('h3', selectedArticle.title), element('p', selectedArticle.date), link);
+  const published = new Intl.DateTimeFormat('en-US', {
+    dateStyle:'medium', timeStyle:'short', timeZone:'America/New_York',
+  }).format(new Date(selectedArticle.publishedAt));
+  source.append(element('h3', selectedArticle.title), element('p', 'Article published ' + published + ' New York time'), link);
   if (selectedArticle.description) source.append(element('p', selectedArticle.description));
 }
 
@@ -235,6 +234,7 @@ form.addEventListener('submit', event => {
   void loadNews();
 });
 get('horizon').addEventListener('change', clearRanking);
+get('event-date').addEventListener('change', clearRanking);
 get('stock-filter').addEventListener('input', renderStocks);
 get('stock-picker').addEventListener('change', event => {
   const { value, checked } = event.target;
@@ -260,13 +260,17 @@ function showDetail(stock, result) {
   get('stock-title').textContent = `${stock.ticker} · ${stock.name}`;
   get('stock-summary').textContent = `${result.before}: ${price.format(history.get(result.before))}. ${result.after}: ${price.format(history.get(result.after))}. Closing volume: ${stock.volume?.toLocaleString('en-US') ?? 'unavailable'}.`;
   const canvas = get('event-chart');
+  const observations = [...history.entries()].filter(([date]) => date >= result.before && date <= result.after)
+    .sort(([first], [second]) => first.localeCompare(second));
+  drawCloses(canvas, observations.map(([, value]) => value));
+  get('stock-title').focus();
+}
+
+function drawCloses(canvas, values) {
   const width = Math.max(canvas.clientWidth, 240);
   canvas.width = width;
   canvas.height = 180;
   const context = canvas.getContext('2d');
-  const observations = [...history.entries()].filter(([date]) => date >= result.before && date <= result.after)
-    .sort(([first], [second]) => first.localeCompare(second));
-  const values = observations.map(([, value]) => value);
   const min = Math.min(...values);
   const range = Math.max(...values) - min;
   context.strokeStyle = '#00644f';
@@ -279,83 +283,30 @@ function showDetail(stock, result) {
     else context.lineTo(x, y);
   }
   context.stroke();
-  get('stock-title').focus();
-}
-
-function renderForecast({ source, group, horizon, predictions }) {
-  const directional = predictions.filter(row => ['outperformance', 'underperformance'].includes(row.outlook)).length;
-  get('forecast-status').textContent = `${directional} of ${group.length} selected stocks have a directional forecast for ${horizon} trading session${horizon === 1 ? '' : 's'}. This view uses the selected story’s signals only.`;
-  const indirect = predictions.filter(row => row.relevance === 'Possible indirect link').length;
-  if (indirect) get('forecast-status').textContent += ` ${indirect} selected stocks have possible indirect links.`;
-  const selected = new Set(group.map(stock => stock.ticker));
-  const suggestions = predictNewsOutlook(source, universe.filter(stock => !selected.has(stock.ticker)))
-    .filter(row => row.relevance !== 'Insufficient evidence').slice(0, 8);
-  const hint = get('forecast-suggestions');
-  hint.textContent = suggestions.length
-    ? `Also worth comparing: ${suggestions.map(({ ticker }) => ticker).join(', ')}. Find them in the stock selector above.`
-    : '';
-  hint.hidden = suggestions.length === 0;
-  get('forecast-rows').replaceChildren(...predictions.map(prediction => {
-    const row = element('tr');
-    for (const text of [prediction.ticker, prediction.relevance, outlookLabels[prediction.outlook], prediction.explanation]) {
-      row.append(element('td', text));
-    }
-    return row;
-  }));
-  get('forecast').hidden = false;
 }
 
 get('rank-button').addEventListener('click', async () => {
   clearRanking();
   const sequence = rankingSequence;
-  try {
-    const source = article();
-    if (selection.size < 2) throw new Error('Select at least two stocks.');
-    const group = universe.filter(stock => selection.has(stock.ticker));
-    const horizon = Number(get('horizon').value);
-    const forecast = { source, group, horizon, predictions: predictNewsOutlook(source, group) };
-    currentForecast = forecast;
-    renderForecast(forecast);
-    if (localModelState === 'available' && source.description?.trim().length >= 30) {
-      get('actual-button').disabled = true;
-      get('forecast-status').textContent += ' Checking the article with on-device AI…';
-      const refined = await refineNewsOutlook(browserModel, source, forecast.predictions, horizon)
-        .catch(() => forecast.predictions);
-      if (sequence !== rankingSequence) return;
-      currentForecast = { ...forecast, predictions: refined };
-      renderForecast(currentForecast);
-      get('actual-button').disabled = false;
-    }
-  } catch (error) {
-    if (sequence !== rankingSequence) return;
-    get('forecast').hidden = false;
-    get('actual-button').disabled = true;
-    get('forecast-suggestions').hidden = true;
-    get('forecast-rows').replaceChildren();
-    get('forecast-status').textContent = error.message;
-  }
-});
-
-get('actual-button').addEventListener('click', async () => {
-  const forecast = currentForecast;
-  if (!forecast) return;
-  const { source, group, horizon, predictions } = forecast;
-  const sequence = rankingSequence;
-  const button = get('actual-button');
+  const button = get('rank-button');
   button.disabled = true;
   get('rankings').hidden = false;
-  get('rank-content').hidden = true;
-  status.textContent = 'Checking whether the observation window is complete…';
+  status.textContent = 'Loading observed market returns…';
   try {
+    const source = article();
+    if (!selection.size) throw new Error('Select at least one stock.');
+    const group = universe.filter(stock => selection.has(stock.ticker));
+    const horizon = Number(get('horizon').value);
+    const eventDate = get('event-date').value || source.date;
+    if (eventDate > source.date) throw new Error('The original event date must be on or before the selected article date.');
     const response = await queryApi('/api/market-window', {
-      date: source.date, symbols: group.map(stock => stock.ticker).join(','), horizon,
+      date: eventDate, symbols: group.map(stock => stock.ticker).join(','), horizon,
     });
     if (sequence !== rankingSequence) return;
     market = hydrateSessions(response.sessions);
-    const result = rankReaction(group, market, source.date, horizon);
+    const result = rankReaction(group, market, eventDate, horizon);
     if (!result.covered.length) throw new Error('No stock has prices for both window endpoints.');
-    const checks = new Map(compareOutlookWithActual(predictions, result).map(row => [row.ticker, row]));
-    status.textContent = `${result.covered.length} of ${group.length} selected stocks ranked · ${result.before} to ${result.after} · SPY ${percent(result.benchmarkReturn)}`;
+    status.textContent = `Anchor date ${eventDate} · ${result.covered.length} of ${group.length} selected stocks ranked · ${result.before} to ${result.after} · SPY ${percent(result.benchmarkReturn)}`;
     const most = result.covered[0];
     get('rank-summary').textContent = `${most.ticker} moved furthest from SPY in this window (${points(most.relative)} relative return).`;
     get('reaction-rows').replaceChildren(...result.covered.map((stock, index) => {
@@ -363,8 +314,7 @@ get('actual-button').addEventListener('click', async () => {
       button.type = 'button';
       button.addEventListener('click', () => showDetail(stock, result));
       const row = element('tr');
-      const check = checks.get(stock.ticker);
-      for (const value of [String(index + 1), button, stock.sector, percent(stock.priceReturn), points(stock.relative), points(stock.magnitude), check.assessment + '. ' + check.explanation]) {
+      for (const value of [String(index + 1), button, stock.sector, percent(stock.priceReturn), points(stock.relative), points(stock.magnitude)]) {
         const cell = element('td');
         cell.append(value);
         row.append(cell);
@@ -379,7 +329,7 @@ get('actual-button').addEventListener('click', async () => {
   } catch (error) {
     if (sequence === rankingSequence) {
       status.textContent = error.status === 422
-        ? 'Actual returns are not available for the full window yet. The forecast above remains available.'
+        ? 'Prices are still unavailable for the full window. Try a shorter window or an earlier event.'
         : error.message;
     }
   } finally {
@@ -425,3 +375,151 @@ if (browserModel?.availability) {
     }
   }).catch(() => {});
 }
+
+function showStudyArticle(item) {
+  selectedArticle = item;
+  showSource();
+  clearArticleOutputs();
+  get('selected-story-heading').scrollIntoView({ block:'start' });
+  get('rank-button').focus({ preventScroll:true });
+}
+
+function invalidateStudy() {
+  studySequence += 1;
+  get('study-results').hidden = true;
+  get('study-button').disabled = false;
+  get('study-status').textContent = '';
+}
+
+for (const [id, next] of [['event-mode', 'event'], ['stock-mode', 'stock']]) {
+  get(id).addEventListener('click', () => {
+    if (mode === next) return;
+    mode = next;
+    selectedArticle = null;
+    newsSequence += 1;
+    newsLoading = false;
+    cursor = null;
+    observer.unobserve(sentinel);
+    invalidateStudy();
+    get('event-mode').setAttribute('aria-pressed', String(mode === 'event'));
+    get('stock-mode').setAttribute('aria-pressed', String(mode === 'stock'));
+    get('news-hero').hidden = mode !== 'event';
+    get('news-results').hidden = true;
+    get('study-controls').hidden = mode !== 'stock';
+    showSource();
+    clearArticleOutputs();
+  });
+}
+
+for (const id of ['study-start','study-end','stock-picker','select-all','clear-stocks']) {
+  get(id).addEventListener(id.endsWith('stocks') || id === 'select-all' ? 'click' : 'change', invalidateStudy);
+}
+const today = new Intl.DateTimeFormat('en-CA', {
+  timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit',
+}).format(new Date());
+get('study-end').value = today;
+get('study-start').value = new Date(Date.parse(today) - 6 * 86400000).toISOString().slice(0,10);
+
+function articlePriority(item, ticker) {
+  const headline = item.title.replace(/[’‘]/g, "'");
+  if (/\b(?:trending stock|is .{0,40} a buy|buy right now|buy on the dip|investors heavily search|stock fell|stock rose)\b/i.test(headline)) return 0;
+  const event = /\b(?:earnings|guidance|quarterly results|financial results|merger|acquisition|recall|antitrust|production cut|product launch|tariff|inflation|rate decision)\b/i.test(headline);
+  return 1 + 4 * Number(event) + Number(item.tickers.length === 1 && item.tickers[0].replace('.', '-') === ticker);
+}
+
+function renderStudyStock(ticker, results) {
+  const card = element('article');
+  card.append(element('h3', ticker));
+  const [history, news] = results;
+  if (history.status === 'fulfilled' && history.value.bars.length) {
+    const bars = history.value.bars;
+    const first = bars[0];
+    const last = bars.at(-1);
+    const movement = bars.length < 2 ? '' : ' · ' + percent(last.close / first.close - 1);
+    card.append(element('p', first.day + ' to ' + last.day + ' · ' + price.format(first.close) + ' to ' + price.format(last.close) + movement));
+    if (bars.length > 1) {
+      const chart = element('canvas');
+      chart.setAttribute('role','img');
+      chart.setAttribute('aria-label',ticker + ' daily closing prices from ' + first.day + ' to ' + last.day);
+      card.append(chart);
+      requestAnimationFrame(() => { if (chart.isConnected) drawCloses(chart, bars.map(bar=>bar.close)); });
+      const changes = bars.slice(1).map((bar,i) => ({day:bar.day, value:bar.close / bars[i].close - 1}));
+      const largest = changes.reduce((best, change) => Math.abs(change.value) > Math.abs(best.value) ? change : best);
+      card.append(element('p', 'Largest observed close-to-close move: ' + largest.day + ' · ' + percent(largest.value)));
+    }
+    const details = element('details');
+    details.append(element('summary','Daily closes'), element('p', bars.map(bar=>bar.day+' '+price.format(bar.close)).join(' · ')));
+    card.append(details);
+  } else {
+    card.append(element('p', history.status === 'rejected' ? history.reason.message : 'No daily prices in this window.'));
+  }
+  if (news.status === 'rejected') card.append(element('p', news.reason.message));
+  else renderStudyNews(card, ticker, news.value);
+  return card;
+}
+
+function renderStudyNews(card, ticker, initial) {
+  const newsList = element('ul');
+  const more = element('button', 'Load more stories');
+  more.type = 'button';
+  const message = element('p');
+  message.setAttribute('role','status');
+  const seen = new Map();
+  function show(page) {
+    for (const item of page.articles) seen.set(item.id,item);
+    newsList.replaceChildren(...[...seen.values()].sort((a,b) => articlePriority(b,ticker) - articlePriority(a,ticker)
+      || b.publishedAt.localeCompare(a.publishedAt)).map(item=>{
+      const li = element('li');
+      const button = element('button', item.title);
+      button.type = 'button';
+      button.className = 'story';
+      button.addEventListener('click',()=>showStudyArticle(item));
+      li.append(button, element('p', [item.date,item.publisher].filter(Boolean).join(' · ')));
+      return li;
+    }));
+    message.textContent = seen.size ? '' : 'No articles found for this stock and date range.';
+    more.hidden = !page.cursor;
+    more.onclick = async () => {
+      more.disabled = true;
+      try { show(await queryApi('/api/news', {...initial.query,cursor:page.cursor})); }
+      catch (error) { message.textContent = error.message; }
+      finally { more.disabled = false; }
+    };
+  }
+  card.append(element('h4','Related news'), newsList, more, message);
+  show(initial);
+}
+
+get('study-button').addEventListener('click', async () => {
+  invalidateStudy();
+  const sequence = studySequence;
+  const from = get('study-start').value;
+  const to = get('study-end').value;
+  const tickers = [...selection];
+  const message = get('study-status');
+  if (!tickers.length || !from || !to || from > to || to > today || Date.parse(to) - Date.parse(from) > 30 * 86400000) {
+    message.textContent = 'Select at least one stock and a date range of up to 31 days through today.';
+    return;
+  }
+  get('study-button').disabled = true;
+  get('study-results').hidden = false;
+  const output = get('study-rows');
+  output.replaceChildren();
+  for (const [index,ticker] of tickers.entries()) {
+    message.textContent = `Loading ${ticker} (${index+1}/${tickers.length})…`;
+    const query = {ticker,from,date:to};
+    const results = await Promise.allSettled([
+      queryApi('/api/history',{ticker,from,to}),
+      queryApi('/api/news',query).then(page => ({...page,query})),
+    ]);
+    if (sequence !== studySequence) return;
+    output.append(renderStudyStock(ticker,results));
+    if (results.some(result => result.status === 'rejected' && result.reason.status === 429)) {
+      message.textContent = 'The provider rate limit was reached. Try a smaller selection or retry shortly.';
+      get('study-button').disabled = false;
+      return;
+    }
+  }
+  message.textContent = `Loaded ${tickers.length} stock research results. Choose a story to analyze observed returns.`;
+  get('study-button').disabled = false;
+});
