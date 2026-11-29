@@ -63,7 +63,7 @@ The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0
 
 | Innoslate function and component | Published behavior |
 |---|---|
-| [F.2.1](https://cloud.innoslate.com/cornell/p/659/database/entity/269045) and [P.2.1](https://cloud.innoslate.com/cornell/p/659/database/entity/290845) | Request Massive news and daily prices for the selected filters, symbols and dates. Apply provider cooldown and reuse equivalent requests when applicable. |
+| [F.2.1 Acquire and Pass Dated Records for Validation](https://cloud.innoslate.com/cornell/p/659/database/entity/269045) and [P.2.1](https://cloud.innoslate.com/cornell/p/659/database/entity/290845) | Request Massive news and daily prices for the selected filters, symbols and dates. Apply provider cooldown and reuse equivalent requests when applicable. |
 | [F.2.2](https://cloud.innoslate.com/cornell/p/659/database/entity/269046) and [P.2.2](https://cloud.innoslate.com/cornell/p/659/database/entity/290846) | Check price coverage and matched observation dates when comparing with SPY. Preserve the article source, publication date, analysis anchor and market dates. Report unavailable evidence. |
 
 ### Evidence interfaces
@@ -79,6 +79,8 @@ The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0
 [IO.10 Research Configuration](https://cloud.innoslate.com/cornell/p/659/database/entity/264838) records the 100-stock universe, New York date convention, the historical news cutoff, the 1/3/5-session event windows, the 31-day stock study limit, and matched split-adjusted closes for SPY comparisons.
 
 [LF.02 Evidence Acquisition Context](https://cloud.innoslate.com/cornell/p/659/database/entity/269090) carries the selected workflow, symbols, dates, and article or search context between the acquisition and validation functions.
+
+The [F.2 sequence diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/269035) shows the internal handoff from provider acquisition to evidence validation.
 
 ## Verification references
 
