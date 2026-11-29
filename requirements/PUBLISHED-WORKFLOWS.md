@@ -82,6 +82,10 @@ The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0
 
 The [F.2 sequence diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/269035) shows the internal handoff from provider acquisition to evidence validation.
 
+## Observed provider risk
+
+[R-03 Provider interruption or access restriction](https://cloud.innoslate.com/cornell/p/659/database/entity/319232) records Massive HTTP 429 responses observed in the published workflows. Missing required closes blocks an event comparison. A throttled stock-period study may display partial results. StockLens reuses eligible cached responses, combines equivalent in-flight requests, and reports the provider cooldown. Gemini failures are reported separately and can be retried.
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
