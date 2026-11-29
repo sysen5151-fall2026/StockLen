@@ -82,9 +82,14 @@ The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0
 
 The [F.2 sequence diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/269035) shows the internal handoff from provider acquisition to evidence validation.
 
-## Observed provider risk
+## Published workflow risks
 
 [R-03 Provider interruption or access restriction](https://cloud.innoslate.com/cornell/p/659/database/entity/319232) records Massive HTTP 429 responses observed in the published workflows. Missing required closes blocks an event comparison. A throttled stock-period study may display partial results. StockLens reuses eligible cached responses, combines equivalent in-flight requests, and reports the provider cooldown. Gemini failures are reported separately and can be retried.
+
+- [R-01](https://cloud.innoslate.com/cornell/p/659/database/entity/319231). Missing or misaligned daily closes can make a stock comparison misleading. StockLens uses matching observation dates for stock and SPY returns, excludes stocks without both endpoints, and reports when a complete benchmark window is unavailable.
+- [R-02](https://cloud.innoslate.com/cornell/p/659/database/entity/319229). Gemini may misstate a return, confuse an article publication date with the underlying event date, or attribute a price move to unsupported news. StockLens computes returns independently and validates ranked article IDs. The explanatory text is not independently checked for every factual or causal claim.
+- [R-04](https://cloud.innoslate.com/cornell/p/659/database/entity/319233). The live website, Innoslate and GitHub specifications can diverge as workflows or interface fields change. Check both published workflows and their data exchanges against the current model after each release. Verify that older coursework records are identified by their version.
+- [R-05](https://cloud.innoslate.com/cornell/p/659/database/entity/319235). Article text enters Gemini requests as evidence and can contain unintended instructions. Provider credentials are sent separately in request headers. The server checks request size and selected fields, but approval and conformance of a complete outbound field allowlist remain unverified.
 
 ## Verification references
 
