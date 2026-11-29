@@ -2,8 +2,6 @@
 
 **[Open the StockLens dashboard](https://sysen5151-fall2026.github.io/StockLen/)**
 
-**[Open the hosted research app](https://stocklens-event-stock-research.shuxuanwang-624.chatgpt.site/)**
-
 StockLens helps new investors study news and historical stock movements. The home page offers two workflows.
 
 - **Start with news.** Search historical news, choose one or more stocks, and compare observed returns against SPY. The AI explanation describes what the article may help explain.
