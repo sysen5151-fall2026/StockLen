@@ -59,6 +59,13 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 
 The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0/264782) shows the research request, validated research request, observed returns and evidence, AI research evidence package, AI analysis and ranked news, checked AI analysis and availability, and research results and evidence.
 
+## Evidence acquisition and validation
+
+| Innoslate function and component | Published behavior |
+|---|---|
+| [F.2.1](https://cloud.innoslate.com/cornell/p/659/database/entity/269045) and [P.2.1](https://cloud.innoslate.com/cornell/p/659/database/entity/290845) | Request Massive news and daily prices for the selected filters, symbols and dates. Apply provider cooldown and reuse equivalent requests when applicable. |
+| [F.2.2](https://cloud.innoslate.com/cornell/p/659/database/entity/269046) and [P.2.2](https://cloud.innoslate.com/cornell/p/659/database/entity/290846) | Check price coverage and matched observation dates when comparing with SPY. Preserve the article source, publication date, analysis anchor and market dates. Report unavailable evidence. |
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
