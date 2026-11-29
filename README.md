@@ -2,7 +2,7 @@
 
 **[Open the StockLens dashboard](https://sysen5151-fall2026.github.io/StockLen/)**
 
-StockLens helps new investors study news and historical stock movements. The home page offers two workflows.
+StockLens helps new investors study news and historical stock movements. The home page offers two workflows. See the [published workflow requirements and Innoslate trace links](requirements/PUBLISHED-WORKFLOWS.md).
 
 - **Start with news.** Search historical news, choose one or more stocks, and compare observed returns against SPY. The AI explanation describes what the article may help explain.
 - **Start with stocks.** Choose stocks and a date range to see daily closes, period returns, and an AI overview. Gemini ranks up to five relevant articles per stock. Select an article to see its analysis below that stock's news list.
