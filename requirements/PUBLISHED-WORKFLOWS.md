@@ -2,6 +2,18 @@
 
 This specification describes the [published StockLens website](https://sysen5151-fall2026.github.io/StockLen/). It uses the same use-case and action IDs as Innoslate. The submitted coursework baseline is recorded in [SPEC.md](../SPEC.md).
 
+## Operational context
+
+The [Innoslate operational context](https://cloud.innoslate.com/cornell/p/659/database/entity/199029) describes historical stock and news research for beginning investors. Massive supplies daily prices and news through separate logical interfaces. Gemini provides explanations and ranks related articles in the stock workflow.
+
+## Stakeholder explanation requirement
+
+[N-02 Understand observed stock movements](https://cloud.innoslate.com/cornell/p/659/database/entity/216539): I need to understand how selected stocks moved, how their returns compare with the market when a benchmark is available, and what the available news may explain.
+
+[SR-02 Explain observed stock movements](https://cloud.innoslate.com/cornell/p/659/database/entity/216548): StockLens shall explain observed stock movements in plain language using available price data and news evidence. The explanation shall distinguish observed returns and benchmark differences from possible explanations and state relevant evidence limitations.
+
+Innoslate links SR-02 to UC.1.3 and UC.2.3.
+
 ## Research entry
 
 StockLens shall let a visitor choose **Start with news** or **Start with stocks** from the home page. Each workflow shall have its own view and a return link to the home page.
