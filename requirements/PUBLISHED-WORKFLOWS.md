@@ -6,13 +6,23 @@ This specification describes the [published StockLens website](https://sysen5151
 
 The [Innoslate operational context](https://cloud.innoslate.com/cornell/p/659/database/entity/199029) describes historical stock and news research for beginning investors. Massive supplies daily prices and news through separate logical interfaces. Gemini provides explanations and ranks related articles in the stock workflow.
 
-## Stakeholder explanation requirement
+## Stakeholder requirements
+
+[N-01 Comparable observed stock results](https://cloud.innoslate.com/cornell/p/659/database/entity/216538) — I need to see how selected stocks moved over the chosen period and compare their returns with the market over matching dates when a benchmark comparison is shown.
+
+[SR-01 Comparable observed stock results](https://cloud.innoslate.com/cornell/p/659/database/entity/216547) — StockLens shall show observed price movements for one or more eligible stocks over the selected research window. When comparing a stock with SPY, StockLens shall calculate both returns from split-adjusted closing prices on matching dates and report their signed difference in percentage points.
+
+Innoslate links SR-01 to UC.1.2, UC.2.2 and UC.2.4.
 
 [N-02 Understand observed stock movements](https://cloud.innoslate.com/cornell/p/659/database/entity/216539): I need to understand how selected stocks moved, how their returns compare with the market when a benchmark is available, and what the available news may explain.
 
 [SR-02 Explain observed stock movements](https://cloud.innoslate.com/cornell/p/659/database/entity/216548): StockLens shall explain observed stock movements in plain language using available price data and news evidence. The explanation shall distinguish observed returns and benchmark differences from possible explanations and state relevant evidence limitations.
 
 Innoslate links SR-02 to UC.1.3 and UC.2.3.
+
+[SR-03 Dated supporting evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/216549) — StockLens shall display the source and publication date of each article used to explain stock movements. Where an article anchors a price comparison, StockLens shall show the analysis anchor and market observation dates separately. If the underlying event date is unverified, the explanation shall identify it as unconfirmed.
+
+Innoslate links SR-03 to UC.1.3, UC.2.3 and UC.2.4.
 
 ## Research entry
 
