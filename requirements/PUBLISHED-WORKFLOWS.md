@@ -105,6 +105,8 @@ The [RA-06 risk register](https://cloud.innoslate.com/cornell/p/659/database/ent
 
 The [shared system boundary sequence](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/296798) uses IO.01 Research Request, IO.05 AI Research Evidence Package, IO.09 AI Analysis and Ranked News, and IO.02 Research Results and Evidence. StockLens calculates observed returns before requesting the AI explanation. The ranked-news response applies to stock-period research.
 
+In SEQ.2, IO.01, IO.04, IO.06, IO.07 and IO.08 have paired `_ORIGIN_` actions linked through `_ORIGIN_IO_` entities. Each pair corresponds to a single visible message and a single interface entry in the specification. IO.04 runs from StockLens to the News Provider; IO.08 carries news evidence back to StockLens.
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
