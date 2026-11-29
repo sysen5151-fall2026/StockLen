@@ -66,6 +66,16 @@ The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0
 | [F.2.1](https://cloud.innoslate.com/cornell/p/659/database/entity/269045) and [P.2.1](https://cloud.innoslate.com/cornell/p/659/database/entity/290845) | Request Massive news and daily prices for the selected filters, symbols and dates. Apply provider cooldown and reuse equivalent requests when applicable. |
 | [F.2.2](https://cloud.innoslate.com/cornell/p/659/database/entity/269046) and [P.2.2](https://cloud.innoslate.com/cornell/p/659/database/entity/290846) | Check price coverage and matched observation dates when comparing with SPY. Preserve the article source, publication date, analysis anchor and market dates. Report unavailable evidence. |
 
+### Evidence interfaces
+
+| Interface | Published behavior |
+|---|---|
+| [IO.03 Market Query](https://cloud.innoslate.com/cornell/p/659/database/entity/264797) | Request split-adjusted daily closes for the selected date range or observation window. Include SPY when comparing with the benchmark. |
+| [IO.04 News Query](https://cloud.innoslate.com/cornell/p/659/database/entity/264832) | Use the selected dates and available search filters. Stock-period queries use the selected ticker and date range. |
+| [IO.07 Dated Market Records](https://cloud.innoslate.com/cornell/p/659/database/entity/264835) | Return symbol, observation date and daily close. Grouped event-window records may also carry volume. |
+| [IO.08 Dated News Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/264836) | Return article ID, title, source link, publication date and available summary and company tags. |
+| [IF.02 Validated Dated Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/269040) | Retain checked daily closes, dated article evidence and coverage limitations. Benchmark comparisons use matching observation dates. |
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
