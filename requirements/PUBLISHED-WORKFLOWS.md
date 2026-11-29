@@ -76,6 +76,10 @@ The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0
 | [IO.08 Dated News Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/264836) | Return article ID, title, source link, publication date and available summary and company tags. |
 | [IF.02 Validated Dated Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/269040) | Retain checked daily closes, dated article evidence and coverage limitations. Benchmark comparisons use matching observation dates. |
 
+[IO.10 Research Configuration](https://cloud.innoslate.com/cornell/p/659/database/entity/264838) records the 100-stock universe, New York date convention, the historical news cutoff, the 1/3/5-session event windows, the 31-day stock study limit, and matched split-adjusted closes for SPY comparisons.
+
+[LF.02 Evidence Acquisition Context](https://cloud.innoslate.com/cornell/p/659/database/entity/269090) carries the selected workflow, symbols, dates, and article or search context between the acquisition and validation functions.
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
