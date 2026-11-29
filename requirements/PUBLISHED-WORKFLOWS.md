@@ -52,7 +52,7 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 ### Subsystems
 
 - [P.1](https://cloud.innoslate.com/cornell/p/659/database/entity/290841). Accept the selected research workflow, eligible stock symbols and date inputs. Validate the date range or event window before requesting market evidence.
-- [P.3](https://cloud.innoslate.com/cornell/p/659/database/entity/290842). Compute observed price returns and the largest daily close-to-close move where applicable. For event comparisons, calculate matched SPY returns and rank stocks by the magnitude of the return difference. Keep the signed difference for display.
+- [P.3 Observed Return and Comparison Subsystem](https://cloud.innoslate.com/cornell/p/659/database/entity/290842). Compute observed price returns and the largest daily close-to-close move where applicable. For event comparisons, calculate matched SPY returns and rank stocks by the magnitude of the return difference. Keep the signed difference for display.
 - [P.4](https://cloud.innoslate.com/cornell/p/659/database/entity/290843). Send observed prices, returns and available news evidence to Gemini for plain-language interpretation. In the stock workflow, validate returned article identifiers and display up to five related articles per stock. Report unavailable AI results.
 - [P.5](https://cloud.innoslate.com/cornell/p/659/database/entity/290844). Present observed prices and returns, source links and dates, AI explanations and service status. In the stock workflow, open single-article analysis inline and show the stock return, SPY return and signed difference.
 
