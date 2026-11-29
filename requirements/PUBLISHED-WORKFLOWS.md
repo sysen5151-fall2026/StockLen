@@ -91,6 +91,16 @@ The [F.2 sequence diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/se
 - [R-04](https://cloud.innoslate.com/cornell/p/659/database/entity/319233). The live website, Innoslate and GitHub specifications can diverge as workflows or interface fields change. Check both published workflows and their data exchanges against the current model after each release. Verify that older coursework records are identified by their version.
 - [R-05](https://cloud.innoslate.com/cornell/p/659/database/entity/319235). Article text enters Gemini requests as evidence and can contain unintended instructions. Provider credentials are sent separately in request headers. The server checks request size and selected fields, but approval and conformance of a complete outbound field allowlist remain unverified.
 
+The [RA-06 risk register](https://cloud.innoslate.com/cornell/p/659/database/entity/319226) lists the five modeled risks. The following consequences are recorded in the corresponding Innoslate fields.
+
+| Risk | Consequence |
+|---|---|
+| R-01 | The comparison may misstate stock performance relative to SPY. Missing required prices can block the result. |
+| R-02 | A user may misread an observed return, confuse the publication date with the event date, or infer causation without evidence. |
+| R-03 | Users may have to wait before retrying, and a multi-stock study can stop after showing only some selected stocks. |
+| R-04 | Requirements, diagrams and tests may describe a workflow different from the published website, making verification evidence unreliable. |
+| R-05 | Untrusted article content or unexpected request fields may affect the generated analysis or send unnecessary data to the external model service. |
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
