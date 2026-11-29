@@ -2,7 +2,7 @@
 
 Date: 2026-10-07. Assistant: Codex. Requesting team member and independent human reviewer: not recorded here; team to complete actual review.
 
-Locate: Milestone 1 Student Package core-proof sequence and six-row rubric; Milestone 1 checklist; submitted N-02/SR-02; UC.1.6 (186309), UC.1.7 (186503); current repository 43b555c.
+Locate: Milestone 1 Student Package core-proof sequence and six-row rubric; Milestone 1 checklist; submitted N-02/SR-02; the historical explanation step, the historical display step; current repository 43b555c.
 
 Extract: introduction about 20 seconds, end-to-end stub demonstration about one minute, native-model need-to-requirement-to-running-feature trace about one minute; prepare for one unscripted question. Full baseline evidence belongs in Canvas.
 

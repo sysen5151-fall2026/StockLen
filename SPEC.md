@@ -1,5 +1,7 @@
 # SPEC — StockLens
 
+Published workflows and current Innoslate IDs: [Start with News and Start with Stocks](requirements/PUBLISHED-WORKFLOWS.md).
+
 ## Current component baseline
 
 The original stakeholder text below is retained verbatim. Its “Current evidence” notes describe the earlier M1 increment. For the evidence acquisition component, [the six-source register](docs/design-baseline.md) records the later system/physical design and [the traceability table](docs/traceability.md) maps F.2 to SYS-F-02, DR-03/04 and the P.2 component requirements. Controlled F.2 tests add evidence for that slice; they do not replace the proposed human MOEs or claim the full system is complete.
@@ -15,7 +17,7 @@ I need to compare two stocks on a common analysis date using a consistent indica
 
 **Acceptance criterion:** MOE-01: ≥80% unassisted correct completion of the agreed comparison task. Conformance check: both stocks are eligible and use the same analysis date and documented indicator/scoring configuration.
 
-**Model:** UC.1 (185145)
+**Model:** Historical comparison fixture
 **Current evidence:** Fixed fixture only; no eligible-universe/scoring or user-task acceptance.
 
 ### N-02
@@ -25,7 +27,7 @@ I need to understand a displayed ranking through the computed drivers that expla
 
 **Acceptance criterion:** MOE-02: ≥80% correctly identify both requested drivers without assistance. Conformance check: every explanation in the assessment set identifies the selected computed drivers and their correct values, with no contradiction of the score breakdown.
 
-**Model:** UC.1.6 (186309); UC.1.7 (186503)
+**Model:** Historical explanation and display steps
 **Current evidence:** Fixed explanation only; computed driver values and comprehension evidence pending.
 
 ### N-03
@@ -35,7 +37,7 @@ I need inspectable, dated evidence for the news claims used in my stock comparis
 
 **Acceptance criterion:** MOE-03: ≥80% locate the requested supporting item and distinguish its publication date from the comparison’s analysis and market-data dates without assistance. Conformance check: every news claim in the assessment set has an inspectable source that supports the claim and the required date information.
 
-**Model:** UC.1.7 (186503)
+**Model:** Historical display step
 **Current evidence:** Fictional source displayed; real claim support and user-task evidence pending.
 
 ### N-04
@@ -45,7 +47,7 @@ We need an agreed core research workflow that our team can deliver within its av
 
 **Acceptance criterion:** MOE-04: pass only when the agreed UC.1 workflow executes in the documented environment within confirmed time and service-resource limits. Undefined limits make it not assessable, rather than satisfied.
 
-**Model:** UC.1 (185145); A-04 (219105)
+**Model:** Historical comparison fixture; A-04 (219105)
 **Current evidence:** HTTP skeleton runs; approved time/service-resource limits pending.
 
 ### N-05

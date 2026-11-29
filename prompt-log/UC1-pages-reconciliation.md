@@ -1,7 +1,7 @@
 # UC.1 reconciliation and GitHub Pages increment — 2026-09-24
 
 ## Sources / EXTRACT
-Sources: Lab Manual v3.0 (September 7, 2026), §§1.4 and 2.4.2, pp. 33–40 and 53–56; Canvas assignment 981153 inspected September 24; Innoslate project 659 UC.1 root 185145 and the report's split provider baseline.
+Sources: Lab Manual v3.0 (September 7, 2026), §§1.4 and 2.4.2, pp. 33–40 and 53–56; Canvas assignment 981153 inspected September 24; Innoslate project 659 historical comparison flow and the report's split provider baseline.
 The manual calls for a repository scaffold, OpsCon README, external context inventory, environment record, ADR, user-story map, numbered call list and one nominal stubbed end-to-end request. No derived functional requirement IDs are approved yet. The Canvas submission is a Word/PDF report with Innoslate diagrams; this repository supplements it.
 
 ## Scope

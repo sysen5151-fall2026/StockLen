@@ -1,6 +1,6 @@
 # UC.1 — Compare Stocks & Evaluate Ranking
 
-Source: Innoslate project 659, parent 185145; split-provider baseline reconciled September 20. Chapter 2 §2.4.2 is the authorization for this increment; derived functional requirement IDs are not yet approved.
+Source: Innoslate project 659, historical comparison flow; split-provider baseline reconciled September 20. Chapter 2 §2.4.2 is the authorization for this increment; derived functional requirement IDs are not yet approved.
 
 ## Numbered call list
 1. Research User → Dashboard / UI: select stock pair and analysis date (UC.1.1).

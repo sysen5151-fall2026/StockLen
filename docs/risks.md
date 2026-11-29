@@ -1,6 +1,6 @@
 # StockLens system risks
 
-The [RA-06 Risk Diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/risk/319226) records the five risks carried forward from System Requirements Definition. [UC.1](https://cloud.innoslate.com/cornell/p/659/diagrams/activity/185145) and the [F.0 IDEF0](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0/264782) identify the interactions below.
+The [RA-06 Risk Diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/risk/319226) records the five risks carried forward from System Requirements Definition. [Start with News](https://cloud.innoslate.com/cornell/p/659/diagrams/action/320074), [Start with Stocks](https://cloud.innoslate.com/cornell/p/659/diagrams/action/320075) and the [F.0 IDEF0](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0/264782) identify the interactions below.
 
 | Risk | Fault and effect | Model trace | L | Schedule | Technical | Cost | Impact | Score | Control |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
