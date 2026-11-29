@@ -132,6 +132,54 @@ In SEQ.2, IO.01, IO.04, IO.06, IO.07 and IO.08 have paired `_ORIGIN_` actions li
 2. StockLens displays period price movements and requests a period explanation and related-news ranking from Gemini. It validates the returned article IDs and displays up to five articles per stock.
 3. If the user chooses an article, StockLens requests the matching event-window closes, calculates observed stock and SPY returns, and requests an article explanation. It displays the comparison and explanation inline.
 
+### UC.1 message order
+
+```mermaid
+sequenceDiagram
+    actor User as Research User
+    participant App as StockLens
+    participant News as Massive News
+    participant Prices as Massive Prices
+    participant AI as Gemini
+    User->>App: Submit news filters
+    App->>News: Query dated articles
+    News-->>App: Return articles
+    App-->>User: Show matching articles
+    User->>App: Select article, stocks and window
+    App->>Prices: Request window closing prices
+    Prices-->>App: Return stock and SPY closes
+    Note over App: Calculate observed and relative returns
+    App-->>User: Show price comparison
+    App->>AI: Send article evidence and observed returns
+    AI-->>App: Return interpretation
+    App-->>User: Show AI analysis
+```
+
+### UC.2 message order
+
+```mermaid
+sequenceDiagram
+    actor User as Research User
+    participant App as StockLens
+    participant Massive
+    participant AI as Gemini
+    User->>App: Select stocks and date range
+    App->>Massive: Request daily closes and ticker news
+    Massive-->>App: Return dated price and news records
+    App-->>User: Show period price movements
+    App->>AI: Send period prices and news evidence
+    AI-->>App: Return explanation and article ranking
+    App-->>User: Show overview and up to five articles per stock
+    opt User opens a related article
+        User->>App: Select article
+        App->>Massive: Request event-window closes
+        Massive-->>App: Return stock and SPY closes
+        App->>AI: Send article and matched returns
+        AI-->>App: Return article explanation
+        App-->>User: Show comparison and analysis inline
+    end
+```
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
