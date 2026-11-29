@@ -45,6 +45,10 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 | [UC.2.3 Explain Period and Rank Related News](https://cloud.innoslate.com/cornell/p/659/database/entity/320087) | StockLens shall request an AI overview of the period and display up to five ranked articles per stock, each with a brief reason for relevance. The overview shall use available price and reference data and identify evidentiary limitations. | Verify that the list only uses returned articles, contains at most five distinct items, and can show fewer when evidence is limited. |
 | [UC.2.4 Inspect Selected News Inline](https://cloud.innoslate.com/cornell/p/659/database/entity/320089) | StockLens shall let the user select an article and view the stock return, matched SPY return, relative difference, and AI explanation within the same stock result. | Select a ranked article and verify that the detail panel opens in place, with the period chart and ranked list still present. |
 
+## System asset
+
+[P.0 StockLens System](https://cloud.innoslate.com/cornell/p/659/database/entity/171150) covers both historical research workflows, dated prices and news, observed returns and SPY comparisons where applicable, and plain-language AI analysis. Its P.1–P.5 children describe logical software responsibilities.
+
 ## Innoslate functional hierarchy
 
 [F.0 Provide Stock Research](https://cloud.innoslate.com/cornell/p/659/database/entity/264782) decomposes into the following functions.
