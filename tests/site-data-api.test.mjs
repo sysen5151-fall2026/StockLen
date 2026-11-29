@@ -48,7 +48,7 @@ test('historical news search supports ticker filters, Eastern dates, safe source
   assert.equal((await api(request, {})).status, 503);
 });
 
-test('data routes compare 2, 99, and 100 selected tickers and omit unselected prices', async () => {
+test('data routes compare 1, 2, 99, and 100 selected tickers and omit unselected prices', async () => {
   const eligible = ['SPY', ...universe.map(stock => stock.ticker.replace('-', '.')), 'UNRELATED'];
   const requested = [];
   const api = createMarketApi(universe, async url => {
@@ -60,7 +60,7 @@ test('data routes compare 2, 99, and 100 selected tickers and omit unselected pr
       results: eligible.map(ticker => ({ T: ticker, c: before ? 100 : ticker === 'SPY' ? 101 : 103, v: 30 })),
     });
   });
-  for (const count of [2, 99, 100]) {
+  for (const count of [1, 2, 99, 100]) {
     const selected = universe.slice(0, count);
     const response = await api(browserRequest('market-window', {
       date: '2025-02-26', horizon: 1, symbols: selected.map(stock => stock.ticker).join(','),
@@ -74,9 +74,9 @@ test('data routes compare 2, 99, and 100 selected tickers and omit unselected pr
     assert.equal(rankings.covered.length, count);
     assert.ok(rankings.covered.every(stock => Math.abs(stock.relative - .02) < 1e-10));
   }
-  const invalid = await api(browserRequest('market-window', { date: '2025-02-26', horizon: 1, symbols: 'AAPL' }), env);
+  const invalid = await api(browserRequest('market-window', { date: '2025-02-26', horizon: 1, symbols: '' }), env);
   assert.equal(invalid.status, 400);
-  assert.equal(requested.length, 6);
+  assert.equal(requested.length, 2);
 });
 
 test('article evidence is joined to selected tickers and never fills missing sentiment', async () => {
@@ -173,4 +173,41 @@ test('news relevance connects industry news without inventing a directional fore
   assert.equal(rows.find(row => row.ticker === 'AAPL').relevance, 'Insufficient evidence');
   const founderNews = { title: 'Nvidia founder announces departure', tickers: ['NVDA'] };
   assert.equal(predictNewsOutlook(founderNews, stocks).find(row => row.ticker === 'AMD').relevance, 'Insufficient evidence');
+});
+
+test('stock-first history uses Eastern dates and rejects invalid ranges', async () => {
+  const now = new Date('2025-03-10T20:00:00Z');
+  const api = createMarketApi(universe, async url => {
+    assert.match(url.pathname, /ticker\/AAPL\/range\/1\/day\/2025-03-09\/2025-03-10$/);
+    assert.equal(url.searchParams.get('adjusted'), 'true');
+    return Response.json({results:[
+      {t:Date.parse('2025-03-09T03:00:00Z'), c:90},
+      {t:Date.parse('2025-03-10T04:00:00Z'), c:100},
+    ]});
+  });
+  const valid = await api(browserRequest('history', {ticker:'AAPL',from:'2025-03-09',to:'2025-03-10'}),env,now);
+  assert.deepEqual(await valid.json(), {bars:[{day:'2025-03-10',close:100}]});
+  const invalid = await api(browserRequest('history', {ticker:'AAPL',from:'2025-03-09',to:'2025-03-11'}),env,now);
+  assert.equal(invalid.status, 400);
+});
+
+test('market data reuses successful requests and honors provider cooldown', async () => {
+  let calls = 0;
+  const api = createMarketApi(universe, async url => {
+    calls += 1;
+    if (url.pathname.includes('/NVDA/')) {
+      return Response.json({}, { status:429, headers:{ 'Retry-After':'45' } });
+    }
+    return Response.json({results:[]});
+  });
+  const now = new Date('2026-11-29T00:00:00Z');
+  const history = ticker => api(browserRequest('history', {ticker,from:'2026-11-01',to:'2026-11-07'}), env, now);
+  await Promise.all([history('AAPL'), history('AAPL')]);
+  assert.equal(calls, 1);
+  const limited = await history('NVDA');
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '45');
+  assert.equal((await history('MSFT')).status, 429);
+  assert.equal((await history('AAPL')).status, 200);
+  assert.equal(calls, 2);
 });

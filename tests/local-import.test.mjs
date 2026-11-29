@@ -82,7 +82,7 @@ test('original product scope: a predefined 100-stock set can be scored without a
 test('Pages package contains only the StockLens product and connects its research views', () => {
   assert.deepEqual(readdirSync('.site').sort(), ['.nojekyll', 'index.html', 'research']);
   const html = readFileSync('.site/index.html', 'utf8');
-  for (const element of ['news-search', 'stock-picker', 'reaction-rows', 'event-chart', 'ai-evidence']) {
+  for (const element of ['news-search', 'stock-picker', 'reaction-rows', 'event-chart', 'ai-interpretation']) {
     assert.ok(html.includes(`id="${element}"`), element);
   }
   assert.deepEqual(readdirSync('.site/research').sort(), [
@@ -99,7 +99,7 @@ test('the GitHub Pages entry hands off to the running site without redirecting o
   for (const hostname of ['sysen5151-fall2026.github.io', 'stocklens-research-preview.shuxuanwang-624.chatgpt.site', 'localhost']) {
     runInNewContext(script, { location: { hostname, replace: target => redirects.push(target) } });
   }
-  assert.deepEqual(redirects, ['https://stocklens-research-preview.shuxuanwang-624.chatgpt.site/?v=43131b9']);
+  assert.deepEqual(redirects, ['https://stocklens-event-stock-research.shuxuanwang-624.chatgpt.site/']);
 });
 
 test('selected historical events evaluate all selected stocks with common dates and no future data', async () => {

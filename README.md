@@ -2,15 +2,20 @@
 
 **[Open the StockLens dashboard](https://sysen5151-fall2026.github.io/StockLen/)**
 
-StockLens lets researchers select 2–100 companies from a fixed U.S. large-cap list, browse dated financial news, and rank the selected stocks by their market-adjusted price reaction. Open a ranked stock for its company, sector, price chart and reported volume.
+**[Open the hosted research app](https://stocklens-event-stock-research.shuxuanwang-624.chatgpt.site/)**
+
+StockLens helps new investors study news and historical stock movements. The home page offers two workflows.
+
+- **Start with news.** Search historical news, choose one or more stocks, and compare observed returns against SPY. The AI explanation describes what the article may help explain.
+- **Start with stocks.** Choose stocks and a date range to see daily closes, period returns, and an AI overview. Gemini ranks up to five relevant articles per stock. Select an article to see its analysis below that stock's news list.
 
 Group 29: Yihan Zhou, Shuxuan Wang, Henian Li, Xinyuan Yan, David Limmer, Rosa Szurgot.
 
-The fixed universe uses the November 20, 2026 iShares OEF equity holdings, with one share class per company. The website queries history using the Massive news and grouped daily data APIs. The absolute difference between a stock’s price return and SPY’s price return determines the rank; the signed difference shows direction. Upstream closes are split-adjusted, with dividends excluded. On-device AI can classify the selected article's licensed summary when the browser’s language model is available.
+The stock universe contains 100 U.S. companies from the November 20, 2026 iShares OEF holdings snapshot. Massive supplies dated news and split-adjusted closes. The news-first table ranks stocks by the absolute difference between their price returns and SPY's return for the same window.
 
 ### Deployment
 
-`python scripts/build_site.py` builds the UI. `python scripts/build_worker.py .site dist/server/index.js` bundles that UI and the data API for a Worker deployment. Configure `MASSIVE_API_KEY` as a server secret with a plan authorized for the intended website audience. The deployed API returns a service status when the secret is missing. Static GitHub Pages alone cannot run this server. Visitors search and analyze on the site and do not supply files or keys.
+`python scripts/build_site.py` builds the UI. `python scripts/build_worker.py .site dist/server/index.js` bundles that UI and the data API for a Worker deployment. Configure `MASSIVE_API_KEY` and `GEMINI_API_KEY` as server secrets. `GEMINI_MODEL` optionally overrides the model. The deployed API returns a service status when the secret is missing. GitHub Pages sends visitors to the hosted Worker, which serves the app and handles the data and AI requests. Visitors search and analyze on the site and do not supply files or keys.
 
 ## Evidence acquisition and validation
 
