@@ -107,6 +107,20 @@ The [shared system boundary sequence](https://cloud.innoslate.com/cornell/p/659/
 
 In SEQ.2, IO.01, IO.04, IO.06, IO.07 and IO.08 have paired `_ORIGIN_` actions linked through `_ORIGIN_IO_` entities. Each pair corresponds to a single visible message and a single interface entry in the specification. IO.04 runs from StockLens to the News Provider; IO.08 carries news evidence back to StockLens.
 
+## End-to-end interactions
+
+### UC.1 Start with News
+
+1. The Research User enters news filters. StockLens requests dated articles from Massive and displays matching results.
+2. The user selects an article, stocks and an observation window. StockLens obtains matched stock and SPY closing prices from Massive and computes observed and relative returns.
+3. StockLens displays the comparison and sends the observed returns and article evidence to Gemini. It displays the returned explanation or offers a retry after a generation failure.
+
+### UC.2 Start with Stocks
+
+1. The Research User selects stocks and a date range. StockLens requests daily closing prices, dated ticker news and available benchmark or peer prices from Massive.
+2. StockLens displays period price movements and requests a period explanation and related-news ranking from Gemini. It validates the returned article IDs and displays up to five articles per stock.
+3. If the user chooses an article, StockLens requests the matching event-window closes, calculates observed stock and SPY returns, and requests an article explanation. It displays the comparison and explanation inline.
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
