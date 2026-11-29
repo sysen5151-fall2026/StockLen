@@ -76,7 +76,7 @@ test('data routes compare 1, 2, 99, and 100 selected tickers and omit unselected
   }
   const invalid = await api(browserRequest('market-window', { date: '2025-02-26', horizon: 1, symbols: '' }), env);
   assert.equal(invalid.status, 400);
-  assert.equal(requested.length, 8);
+  assert.equal(requested.length, 2);
 });
 
 test('article evidence is joined to selected tickers and never fills missing sentiment', async () => {
@@ -189,4 +189,25 @@ test('stock-first history uses Eastern dates and rejects invalid ranges', async 
   assert.deepEqual(await valid.json(), {bars:[{day:'2025-03-10',close:100}]});
   const invalid = await api(browserRequest('history', {ticker:'AAPL',from:'2025-03-09',to:'2025-03-11'}),env,now);
   assert.equal(invalid.status, 400);
+});
+
+test('market data reuses successful requests and honors provider cooldown', async () => {
+  let calls = 0;
+  const api = createMarketApi(universe, async url => {
+    calls += 1;
+    if (url.pathname.includes('/NVDA/')) {
+      return Response.json({}, { status:429, headers:{ 'Retry-After':'45' } });
+    }
+    return Response.json({results:[]});
+  });
+  const now = new Date('2026-11-29T00:00:00Z');
+  const history = ticker => api(browserRequest('history', {ticker,from:'2026-11-01',to:'2026-11-07'}), env, now);
+  await Promise.all([history('AAPL'), history('AAPL')]);
+  assert.equal(calls, 1);
+  const limited = await history('NVDA');
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '45');
+  assert.equal((await history('MSFT')).status, 429);
+  assert.equal((await history('AAPL')).status, 200);
+  assert.equal(calls, 2);
 });
