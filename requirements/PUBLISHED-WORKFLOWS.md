@@ -57,6 +57,8 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 | [F.4 Coordinate Evidence-Based AI Analysis](https://cloud.innoslate.com/cornell/p/659/database/entity/269037) | Generate plain-language explanations, rank up to five articles per stock in the stock workflow, validate returned article IDs and report failures. |
 | [F.5 Present Research Results and Service Status](https://cloud.innoslate.com/cornell/p/659/database/entity/269038) | Show dated results, evidence, available explanations and limitations. Open selected articles inline in the stock workflow. |
 
+The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0/264782) shows the research request, validated research request, observed returns and evidence, AI research evidence package, AI analysis and ranked news, checked AI analysis and availability, and research results and evidence.
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
