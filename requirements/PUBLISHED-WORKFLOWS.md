@@ -101,6 +101,10 @@ The [RA-06 risk register](https://cloud.innoslate.com/cornell/p/659/database/ent
 | R-04 | Requirements, diagrams and tests may describe a workflow different from the published website, making verification evidence unreliable. |
 | R-05 | Untrusted article content or unexpected request fields may affect the generated analysis or send unnecessary data to the external model service. |
 
+## System boundary sequence
+
+The [shared system boundary sequence](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/296798) uses IO.01 Research Request, IO.05 AI Research Evidence Package, IO.09 AI Analysis and Ranked News, and IO.02 Research Results and Evidence. StockLens calculates observed returns before requesting the AI explanation. The ranked-news response applies to stock-period research.
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
