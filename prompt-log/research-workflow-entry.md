@@ -20,3 +20,6 @@ In the stock-study article panel, show the stock return, SPY return and signed
 difference for the same dates. Collapse editable analysis settings. Use the
 period explanation for overall moves and turning points, with one relevance
 sentence per ranked article. Preserve the news-first comparison table.
+
+Keep automatic article analysis. Show a retry button only if the current
+generation attempt fails. Hide it when the inputs change or a retry starts.
