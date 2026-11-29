@@ -45,6 +45,18 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 | [UC.2.3 Explain Period and Rank Related News](https://cloud.innoslate.com/cornell/p/659/database/entity/320087) | StockLens shall request an AI overview of the period and display up to five ranked articles per stock, each with a brief reason for relevance. The overview shall use available price and reference data and identify evidentiary limitations. | Verify that the list only uses returned articles, contains at most five distinct items, and can show fewer when evidence is limited. |
 | [UC.2.4 Inspect Selected News Inline](https://cloud.innoslate.com/cornell/p/659/database/entity/320089) | StockLens shall let the user select an article and view the stock return, matched SPY return, relative difference, and AI explanation within the same stock result. | Select a ranked article and verify that the detail panel opens in place, with the period chart and ranked list still present. |
 
+## Innoslate functional hierarchy
+
+[F.0 Provide Stock Research](https://cloud.innoslate.com/cornell/p/659/database/entity/264782) decomposes into the following functions.
+
+| Function | Published behavior |
+|---|---|
+| [F.1 Accept and Validate Research Request](https://cloud.innoslate.com/cornell/p/659/database/entity/269034) | Validate eligible stocks and the selected dates or observation window. |
+| [F.2 Acquire and Validate Dated Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/269035) | Acquire dated news and split-adjusted daily closes from Massive, check price coverage and report unavailable evidence. |
+| [F.3 Calculate Observed Stock Returns](https://cloud.innoslate.com/cornell/p/659/database/entity/269036) | Calculate observed returns, rank news-workflow stocks by absolute deviation from SPY, and compute stock-workflow period returns and largest daily moves. |
+| [F.4 Coordinate Evidence-Based AI Analysis](https://cloud.innoslate.com/cornell/p/659/database/entity/269037) | Generate plain-language explanations, rank up to five articles per stock in the stock workflow, validate returned article IDs and report failures. |
+| [F.5 Present Research Results and Service Status](https://cloud.innoslate.com/cornell/p/659/database/entity/269038) | Show dated results, evidence, available explanations and limitations. Open selected articles inline in the stock workflow. |
+
 ## Verification references
 
 - UI and workflow implementation: [event-dashboard.mjs](../website/research/event-dashboard.mjs).
