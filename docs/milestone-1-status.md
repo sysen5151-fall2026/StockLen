@@ -26,6 +26,6 @@ The exploratory historical website remains separate from the fixed skeleton. It 
 
 ## Demo trace
 
-In Innoslate, locate N-02 → SR-02 → UC.1.6 (186309) and UC.1.7 (186503). Show the same original statement in SPEC. Run **Compare fixture** and point to the explanation stub and dashboard. In code, follow `stocklens_system.evaluate_comparison` → `ai_explanation_module.coordinate_explanation` → `ai_model_service.synthesize_grounded_ai_explanation` → dashboard response. Explain that this proves wiring; real computed-driver explanation and user comprehension remain unvalidated.
+The historical fixture illustrates the explanation and display steps for N-02 and SR-02. Show the same original statement in SPEC. Run **Compare fixture** and point to the explanation stub and dashboard. In code, follow `stocklens_system.evaluate_comparison` → `ai_explanation_module.coordinate_explanation` → `ai_model_service.synthesize_grounded_ai_explanation` → dashboard response. Explain that this proves wiring; real computed-driver explanation and user comprehension remain unvalidated.
 
 Use the six Milestone areas to reassess after the native-model review and demonstration. No overall clearance is claimed here.

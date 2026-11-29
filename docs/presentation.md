@@ -6,4 +6,4 @@ N-02: I need to understand a displayed ranking through the computed drivers that
 
 SR-02: StockLens shall provide an explanation of each displayed ranking that identifies the ranking’s main computed drivers and their corresponding indicator values.
 
-UC.1.6 (186309) supplies the explanation and UC.1.7 (186503) supplies the dashboard. The skeleton verifies participant wiring; full SR-02 assessment requires computed driver values and stakeholder evaluation.
+The historical explanation step supplies the explanation and the historical display step supplies the dashboard. The skeleton verifies participant wiring; full SR-02 assessment requires computed driver values and stakeholder evaluation.

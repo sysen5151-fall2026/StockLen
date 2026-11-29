@@ -24,6 +24,8 @@ Innoslate links SR-02 to UC.1.3 and UC.2.3.
 
 Innoslate links SR-03 to UC.1.3, UC.2.3 and UC.2.4.
 
+[SR-04 Executable research workflow](https://cloud.innoslate.com/cornell/p/659/database/entity/216550) covers both published entry points. Its satisfaction links include UC.1 Start with News and UC.2 Start with Stocks. Each workflow provides a route home and identifies relevant service or evidence limitations.
+
 ## Research entry
 
 StockLens shall let a visitor choose **Start with news** or **Start with stocks** from the home page. Each workflow shall have its own view and a return link to the home page.

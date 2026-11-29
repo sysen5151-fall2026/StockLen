@@ -1,7 +1,7 @@
 {
   "source_name": "Stakeholder_Needs_and_Requirements_Definition.pdf",
   "source_sha256": "a0ce0ea870bf5b220d67fad6313d53724b6328e63f88184c9704f25f7c004404",
-  "normalization": "PDF line wrapping and line-end hyphenation only",
+  "normalization": "PDF line wrapping and line-end hyphenation only for source statements. Model allocations for the retired comparison flow are identified by historical role.",
   "requirements": [
     {
       "need_id": "N-01",
@@ -10,7 +10,7 @@
       "requirement": "StockLens shall display a comparison of two eligible stocks using a common analysis date and the same documented indicator and scoring configuration.",
       "acceptance": "MOE-01: ≥80% unassisted correct completion of the agreed comparison task. Conformance check: both stocks are eligible and use the same analysis date and documented indicator/scoring configuration.",
       "method": "User task + inspection. Ask each participant to compare two stocks using two agreed indicators and the displayed ranking. Score against a prepared answer rubric. Inspect the dated inputs and configuration. Retain answers, assistance records, stock eligibility, dates and configuration version.",
-      "model": "UC.1 (185145)",
+      "model": "Historical comparison fixture",
       "source_pages": {
         "need": 15,
         "requirement": 16,
@@ -25,7 +25,7 @@
       "requirement": "StockLens shall provide an explanation of each displayed ranking that identifies the ranking’s main computed drivers and their corresponding indicator values.",
       "acceptance": "MOE-02: ≥80% correctly identify both requested drivers without assistance. Conformance check: every explanation in the assessment set identifies the selected computed drivers and their correct values, with no contradiction of the score breakdown.",
       "method": "User task + calculation review. Ask why Stock A ranks above Stock B. Use a case with two identifiable drivers selected by the frozen rule. Compare answers and explanation content with the checked factor values, weights and score breakdown. Retain the rubric, outputs, input values and discrepancy log.",
-      "model": "UC.1.6 (186309); UC.1.7 (186503)",
+      "model": "Historical explanation and display steps",
       "source_pages": {
         "need": 15,
         "requirement": 16,
@@ -40,7 +40,7 @@
       "requirement": "StockLens shall associate each displayed news claim with an inspectable supporting source identifier and publication date, alongside the analysis and market-data dates for the comparison.",
       "acceptance": "MOE-03: ≥80% locate the requested supporting item and distinguish its publication date from the comparison’s analysis and market-data dates without assistance. Conformance check: every news claim in the assessment set has an inspectable source that supports the claim and the required date information.",
       "method": "User task + source review. Ask participants to open a displayed claim’s source and identify all three dates. Independently inspect each claim and its cited material. Retain answers, source identifiers, dates, the supporting passage or reference, and any inaccessible or unsupported items.",
-      "model": "UC.1.7 (186503)",
+      "model": "Historical display step",
       "source_pages": {
         "need": 15,
         "requirement": 16,
@@ -55,7 +55,7 @@
       "requirement": "The StockLens project shall deliver an executable instance of the agreed UC.1 research workflow within the time and service-resource limits recorded in the demonstration baseline.",
       "acceptance": "MOE-04: pass only when the agreed UC.1 workflow executes in the documented environment within confirmed time and service-resource limits. Undefined limits make it not assessable, rather than satisfied.",
       "method": "Demonstration + review. Freeze scope and limits before the run. Record the outcome, environment/version, elapsed time and relevant service-resource use against that baseline. Retain the run record and deviations.",
-      "model": "UC.1 (185145); A-04 (219105)",
+      "model": "Historical comparison fixture; A-04 (219105)",
       "source_pages": {
         "need": 15,
         "requirement": 16,
