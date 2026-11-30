@@ -1,6 +1,6 @@
 # Published StockLens requirements
 
-This specification describes the [published StockLens website](https://sysen5151-fall2026.github.io/StockLen/). The workflow tables link to Innoslate entities. The UC.1 table uses the current sequence action IDs. The submitted coursework baseline is recorded in [SPEC.md](../SPEC.md).
+This specification describes the [published StockLens website](https://sysen5151-fall2026.github.io/StockLen/). The workflow tables link to Innoslate entities. Both workflow tables use the current sequence action IDs. The submitted coursework baseline is recorded in [SPEC.md](../SPEC.md).
 
 ## Operational context
 
@@ -43,9 +43,9 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 | Innoslate action | Requirement | Acceptance check |
 |---|---|---|
 | [UC.2.1 Select Stocks and Date Range](https://cloud.innoslate.com/cornell/p/659/database/entity/320084) | StockLens shall let the user select one or more of the 100 eligible stocks and an inclusive date range of up to 31 calendar days ending no later than today in New York. | Run a valid selection and verify that an empty selection, future end date, or longer range is rejected. |
-| [UC.2.2 Calculate and Display Period Price Moves](https://cloud.innoslate.com/cornell/p/659/database/entity/320085) | Given sufficient observations, StockLens shall display each stock's daily closes, period return, and largest observed close-to-close move by magnitude. | Compare the display with the returned daily closes and independently recompute both returns. |
-| [UC.2.3 Explain Period and Rank Related News](https://cloud.innoslate.com/cornell/p/659/database/entity/320087) | StockLens shall request an AI overview of the period and display up to five ranked articles per stock, each with a brief reason for relevance. The overview shall use available price and reference data and identify evidentiary limitations. | Verify that the list only uses returned articles, contains at most five distinct items, and can show fewer when evidence is limited. |
-| [UC.2.4 Inspect Selected News Inline](https://cloud.innoslate.com/cornell/p/659/database/entity/320089) | StockLens shall let the user select an article and view the stock return, matched SPY return, relative difference, and AI explanation within the same stock result. | Select a ranked article and verify that the detail panel opens in place, with the period chart and ranked list still present. |
+| [UC.2.6 Calculate and Display Period Price Moves](https://cloud.innoslate.com/cornell/p/659/database/entity/320085) | Given sufficient observations, StockLens shall display each stock's daily closes, period return, and largest observed close-to-close move by magnitude. | Compare the display with the returned daily closes and independently recompute both returns. |
+| [UC.2.7 Request AI Period Analysis](https://cloud.innoslate.com/cornell/p/659/database/entity/320087) and [UC.2.9 Show Overview and Ranked News](https://cloud.innoslate.com/cornell/p/659/database/entity/320170) | StockLens shall request an AI overview of the period and display up to five ranked articles per stock, each with a brief reason for relevance. The overview shall use available price and reference data and identify evidentiary limitations. | Verify that the list only uses returned articles, contains at most five distinct items, and can show fewer when evidence is limited. |
+| [UC.2.12 Optional: Open Article](https://cloud.innoslate.com/cornell/p/659/database/entity/320089) and [UC.2.18 Show Article Analysis Inline](https://cloud.innoslate.com/cornell/p/659/database/entity/320166) | StockLens shall let the user select an article and view the stock return, matched SPY return, relative difference, and AI explanation within the same stock result. | Select a ranked article and verify that the detail panel opens in place, with the period chart and ranked list still present. |
 
 ## System asset
 
