@@ -12,17 +12,17 @@ The [Innoslate operational context](https://cloud.innoslate.com/cornell/p/659/da
 
 [SR-01 Comparable observed stock results](https://cloud.innoslate.com/cornell/p/659/database/entity/216547) — StockLens shall show observed price movements for one or more eligible stocks over the selected research window. When comparing a stock with SPY, StockLens shall calculate both returns from split-adjusted closing prices on matching dates and report their signed difference in percentage points.
 
-For UC.1, Innoslate links SR-01 to UC.1.9 Show Observed and Relative Returns.
+Innoslate traces SR-01 to [UC.1.9](https://cloud.innoslate.com/cornell/p/659/database/entity/320132) in Start with News and to [UC.2.6](https://cloud.innoslate.com/cornell/p/659/database/entity/320085), [UC.2.12](https://cloud.innoslate.com/cornell/p/659/database/entity/320089), [UC.2.14](https://cloud.innoslate.com/cornell/p/659/database/entity/320171) in Start with Stocks.
 
 [N-02 Understand observed stock movements](https://cloud.innoslate.com/cornell/p/659/database/entity/216539): I need to understand how selected stocks moved, how their returns compare with the market when a benchmark is available, and what the available news may explain.
 
 [SR-02 Explain observed stock movements](https://cloud.innoslate.com/cornell/p/659/database/entity/216548): StockLens shall explain observed stock movements in plain language using available price data and news evidence. The explanation shall distinguish observed returns and benchmark differences from possible explanations and state relevant evidence limitations.
 
-For UC.1, Innoslate links SR-02 to UC.1.14 Show AI Explanation.
+Innoslate traces SR-02 to [UC.1.14](https://cloud.innoslate.com/cornell/p/659/database/entity/320138) in Start with News and to [UC.2.7](https://cloud.innoslate.com/cornell/p/659/database/entity/320087), [UC.2.9](https://cloud.innoslate.com/cornell/p/659/database/entity/320170), [UC.2.18](https://cloud.innoslate.com/cornell/p/659/database/entity/320166) in Start with Stocks.
 
 [SR-03 Dated supporting evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/216549) — StockLens shall display the source and publication date of each article used to explain stock movements. Where an article anchors a price comparison, StockLens shall show the analysis anchor and market observation dates separately. If the underlying event date is unverified, the explanation shall identify it as unconfirmed.
 
-For UC.1, Innoslate links SR-03 to UC.1.3 Return Dated News.
+Innoslate traces SR-03 to [UC.1.3](https://cloud.innoslate.com/cornell/p/659/database/entity/320122) in Start with News and to [UC.2.7](https://cloud.innoslate.com/cornell/p/659/database/entity/320087), [UC.2.12](https://cloud.innoslate.com/cornell/p/659/database/entity/320089) in Start with Stocks.
 
 [SR-04 Executable research workflow](https://cloud.innoslate.com/cornell/p/659/database/entity/216550) covers both published entry points. Its satisfaction links include UC.1 Start with News and UC.2 Start with Stocks. Each workflow provides a route home and identifies relevant service or evidence limitations.
 
@@ -34,9 +34,9 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 
 | Innoslate action | Requirement | Acceptance check |
 |---|---|---|
-| [UC.1.1 Submit News Search](https://cloud.innoslate.com/cornell/p/659/database/entity/320117) and [UC.1.6 Select Article, Stocks and Window](https://cloud.innoslate.com/cornell/p/659/database/entity/320126) | StockLens shall let a user search historical news by keyword and filter by date and company, select an article and one or more eligible stocks, and choose 1, 3, or 5 post-anchor trading sessions. The news search end date shall be at least seven calendar days before today in New York. | Select an eligible article and stocks, exercise each window option, and verify the date cutoff. |
+| [UC.1.1 Submit News Search](https://cloud.innoslate.com/cornell/p/659/database/entity/320117) and [UC.1.6 Select Article, Stocks and Window](https://cloud.innoslate.com/cornell/p/659/database/entity/320126) | StockLens shall let a user search historical news by keyword and filter by date and company, select an article and one or more eligible stocks, and choose 1, 3, or 5 post-anchor trading sessions. The search shall cover up to 31 calendar days, counting both endpoints. The news search end date shall be at least seven calendar days before today in New York. | Select an eligible article and stocks, exercise each window option, and verify that a 31-day range ending exactly seven days ago is accepted. Verify rejection for a 32-day range and for an end date six days ago. |
 | [UC.1.9 Show Observed and Relative Returns](https://cloud.innoslate.com/cornell/p/659/database/entity/320132) | StockLens shall calculate stock and SPY returns from split-adjusted closes over matching observation dates. It shall rank covered stocks by the absolute difference from SPY and report the signed difference in percentage points. | Recompute returns and differences from the closing prices and verify the displayed order. With insufficient observations, check that the interface explains the limitation. |
-| [UC.1.11 Send Article and Observed Returns](https://cloud.innoslate.com/cornell/p/659/database/entity/320134) and [UC.1.14 Show AI Explanation](https://cloud.innoslate.com/cornell/p/659/database/entity/320138) | StockLens shall automatically request a plain-language AI explanation once valid results are available. It shall display the article source and publication date separately from the analysis anchor and market-data dates. An unverified underlying event date remains unknown. | Open the source, identify the dates, confirm that a successful explanation hides the retry button, and verify that a failed generation can be retried. |
+| [UC.1.11 Send Article and Observed Returns](https://cloud.innoslate.com/cornell/p/659/database/entity/320134) and [UC.1.14 Show AI Explanation](https://cloud.innoslate.com/cornell/p/659/database/entity/320138) | StockLens shall automatically request a plain-language AI explanation once valid results are available. It shall display the article source and publication date separately from the analysis anchor and market-data dates. An unverified underlying event date remains unknown. | Open the source, identify the dates, confirm that successful generation identifies the provider and hides the retry button. With a supported browser model, simulate HTTP 503 with `missing_ai_key` and check for an on-device explanation. Simulate a different failure and verify that the calculated results and retry option remain visible. |
 
 ## [UC.2 Start with Stocks](https://cloud.innoslate.com/cornell/p/659/database/entity/320075)
 
@@ -54,8 +54,9 @@ StockLens shall let a visitor choose **Start with news** or **Start with stocks*
 ### Subsystems
 
 - [P.1](https://cloud.innoslate.com/cornell/p/659/database/entity/290841). Accept the selected research workflow, eligible stock symbols and date inputs. Validate the date range or event window before requesting market evidence.
+- [P.2 Evidence Acquisition Subsystem](https://cloud.innoslate.com/cornell/p/659/database/entity/290840). Obtain and check split-adjusted daily prices and dated articles from Massive for both workflows. Return the available observations and identify gaps in coverage.
 - [P.3 Observed Return and Comparison Subsystem](https://cloud.innoslate.com/cornell/p/659/database/entity/290842). Compute observed price returns and the largest daily close-to-close move where applicable. For event comparisons, calculate matched SPY returns and rank stocks by the magnitude of the return difference. Keep the signed difference for display.
-- [P.4](https://cloud.innoslate.com/cornell/p/659/database/entity/290843). Send observed prices, returns and available news evidence to Gemini for plain-language interpretation. In the stock workflow, validate returned article identifiers and display up to five related articles per stock. Report unavailable AI results.
+- [P.4](https://cloud.innoslate.com/cornell/p/659/database/entity/290843). Send observed prices, returns and available news evidence to Gemini for plain-language interpretation. In the stock workflow, validate returned article identifiers and display up to five related articles per stock. Report unavailable AI results. For a Start with News article explanation, HTTP 503 with `missing_ai_key` triggers an on-device generation attempt when the browser model is available. If generation fails, the calculated comparison stays visible and the user can retry.
 - [P.5](https://cloud.innoslate.com/cornell/p/659/database/entity/290844). Present observed prices and returns, source links and dates, AI explanations and service status. In the stock workflow, open single-article analysis inline and show the stock return, SPY return and signed difference.
 
 ## Innoslate functional hierarchy
@@ -89,7 +90,7 @@ The [F.0 IDEF0 diagram](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0
 | [IO.08 Dated News Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/264836) | Return article ID, title, source link, publication date and available summary and company tags. |
 | [IF.02 Validated Dated Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/269040) | Retain checked daily closes, dated article evidence and coverage limitations. Benchmark comparisons use matching observation dates. |
 
-[IO.10 Research Configuration](https://cloud.innoslate.com/cornell/p/659/database/entity/264838) records the 100-stock universe, New York date convention, the historical news cutoff, the 1/3/5-session event windows, the 31-day stock study limit, and matched split-adjusted closes for SPY comparisons.
+[IO.10 Research Configuration](https://cloud.innoslate.com/cornell/p/659/database/entity/264838) records the 100-stock universe, New York date convention, the inclusive 31-calendar-day limit for news searches and stock studies, the seven-day historical news cutoff, the 1/3/5-session event windows, and matched split-adjusted closes for SPY comparisons.
 
 [LF.02 Evidence Acquisition Context](https://cloud.innoslate.com/cornell/p/659/database/entity/269090) carries the selected workflow, symbols, dates, and article or search context between the acquisition and validation functions.
 
@@ -116,6 +117,8 @@ The [RA-06 risk register](https://cloud.innoslate.com/cornell/p/659/database/ent
 
 ## System boundary sequence
 
+The [SEQ.0 boundary exchange catalogue](https://cloud.innoslate.com/cornell/p/659/database/entity/296705) describes the observations exchanged across the system boundary. StockLens calculates observed returns from closing prices and compares each covered stock with SPY over matching dates for article-based comparisons. AI availability affects the explanation. The calculated figures remain available.
+
 The [shared system boundary sequence](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/296798) uses IO.01 Research Request, IO.05 AI Research Evidence Package, IO.09 AI Analysis and Ranked News, and IO.02 Research Results and Evidence. StockLens calculates observed returns before requesting the AI explanation. The ranked-news response applies to stock-period research. User-facing availability and retry notices are part of IO.02. IO.06 models maintainer-facing operational status. A dedicated maintainer delivery channel is not verified in the published application.
 
 In SEQ.2, IO.01, IO.04, IO.06, IO.07 and IO.08 have paired `_ORIGIN_` actions linked through `_ORIGIN_IO_` entities. Each pair corresponds to a single visible message and a single interface entry in the specification. IO.04 is displayed as News Query and runs from StockLens to the News Provider; IO.08 carries news evidence back to StockLens.
@@ -126,7 +129,7 @@ In SEQ.2, IO.01, IO.04, IO.06, IO.07 and IO.08 have paired `_ORIGIN_` actions li
 
 1. The Research User enters news filters. StockLens requests dated articles from Massive and displays matching results.
 2. The user selects an article, stocks and an observation window. StockLens obtains matched stock and SPY closing prices from Massive and computes observed and relative returns.
-3. StockLens displays the comparison and sends the observed returns and article evidence to Gemini. It displays the returned explanation or offers a retry after a generation failure.
+3. StockLens displays the comparison and sends the observed returns and article evidence to Gemini. It displays the returned explanation and identifies the provider. For a Start with News article explanation, HTTP 503 with `missing_ai_key` triggers an on-device generation attempt when the browser model is available. If generation fails, the calculated comparison stays visible and the user can retry.
 
 ### UC.2 Start with Stocks
 
@@ -153,8 +156,15 @@ sequenceDiagram
     Note over App: Calculate observed and relative returns
     App-->>User: Show price comparison
     App->>AI: Send article evidence and observed returns
-    AI-->>App: Return interpretation
-    App-->>User: Show AI analysis
+    alt Gemini returns an explanation
+        AI-->>App: Return interpretation
+        App-->>User: Show Gemini explanation
+    else HTTP 503 missing_ai_key and browser model available
+        App->>App: Attempt on-device explanation using article evidence and returns
+        App-->>User: Show on-device explanation or offer retry on failure
+    else Other generation failure
+        App-->>User: Keep comparison visible and offer retry
+    end
 ```
 
 ### UC.2 message order
