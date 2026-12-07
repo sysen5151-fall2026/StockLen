@@ -37,3 +37,18 @@ jobs:
           assert.equal(missing.status, 503);
           console.log('Built Worker home and missing-provider-secret check passed.');
           EOF
+      - name: Start and stop local product
+        run: |
+          PORT=18080 node scripts/run_local.mjs > /tmp/stocklens.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/ > /tmp/home.html; then break; fi
+            sleep 0.2
+          done
+          grep -q 'Start with news' /tmp/home.html
+          grep -q 'Start with stocks' /tmp/home.html
+          test "$(curl -s -o /tmp/status.json -w '%{http_code}' 'http://127.0.0.1:18080/api/history?ticker=AAPL&from=2025-01-01&to=2025-01-02')" = 503
+          kill "$pid"
+          wait "$pid" || true
+          if curl -fsS http://127.0.0.1:18080/; then exit 1; fi

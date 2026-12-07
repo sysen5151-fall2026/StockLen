@@ -32,3 +32,7 @@ The VVT-1 figures are the previously retained report evidence, not a rerun on th
 ## Remaining independent acceptance
 
 Human historical review signatures and assumption dispositions require the original reviewers' records. Human-user validation, supplier account entitlement and independent clean-machine operation need real evidence. Do not mark them passed from a code test.
+
+## Repository scope and local operation (ADR-I06)
+
+The older fixture source is preserved at the fixed course-evidence commit. It is removed from the current branch, with historical tests run separately at that commit. The current product was copied from the cleanup branch into an isolated directory and built; 13/13 current Node tests passed. The local server served both entry links, returned HTTP 503 for a missing market-provider key and stopped on termination. This is a controlled operation check, not live provider or independent human acceptance.
