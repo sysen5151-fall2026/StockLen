@@ -266,6 +266,41 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     return {bars};
   }
 
+// Reject generated quantitative claims outside the supplied evidence and explicit causal assertions.
+// This is a bounded check, not a general factual verifier.
+function containedAnalysis(text, evidence) {
+  const quantities = /([+\-−]?\d+(?:\.\d+)?)\s*(percentage points?|pp\b|%|percent\b)/gi;
+  const allowed = new Map([['percent', new Set()], ['points', new Set()]]);
+  function collect(value) {
+    if (typeof value === 'string') {
+      for (const match of value.matchAll(quantities)) {
+        const unit = /^(?:percentage|pp)/i.test(match[2]) ? 'points' : 'percent';
+        const n = Number(match[1].replace('−','-'));
+        allowed.get(unit).add(n);
+        allowed.get(unit).add(Math.abs(n));
+      }
+    } else if (Array.isArray(value)) value.forEach(collect);
+    else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+  }
+  if (evidence.kind === 'stock-period') {
+    collect([evidence.periodReturn, evidence.dailyMoves]);
+    for (const ref of evidence.references ?? []) {
+      const bars = ref?.bars;
+      if (Array.isArray(bars) && bars.length >= 2 && bars[0].close > 0)
+        collect((100 * (bars.at(-1).close / bars[0].close - 1)).toFixed(2) + '%');
+    }
+  } else {
+    collect([evidence.spyReturn, evidence.stocks]);
+  }
+  for (const match of text.matchAll(quantities)) {
+    const unit = /^(?:percentage|pp)/i.test(match[2]) ? 'points' : 'percent';
+    const n = Number(match[1].replace('−','-'));
+    if (!Array.from(allowed.get(unit)).some(v => Math.abs(v - n) <= 0.011)) return false;
+  }
+  // Direct attribution of a price move to news is not supported by closing prices.
+  return !/\b(?:caused|drove|triggered|led to|resulted in)\b[^.!?]{0,100}\b(?:stock|shares?|prices?|returns?|rally|selloff|rise|fall|gain|loss|move|surge|decline)\b/i.test(text);
+}
+
   async function eventAnalysis(request, env) {
     const origin = request.headers.get('Origin');
     if (origin && origin !== new URL(request.url).origin) return Response.json({error:'Use AI analysis from StockLens.'},{status:403});
@@ -288,7 +323,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
         return Response.json({error:'Load the observed market data before generating an interpretation.'},{status:400});
       }
       const model = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+      const res = await requestProvider(new URL('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent'),{
         method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),
         body:JSON.stringify({
           systemInstruction:{parts:[{text:isPeriod
@@ -326,6 +361,10 @@ Preserve the supplied figures and distinguish percent from percentage points. Do
           return Response.json({error:'Gemini returned an invalid news ranking. Try again.'},{status:502});
         }
         result = {analysis:parsed.analysis, rankedNews:ranked.map(({id,reason}) => ({id,reason:reason.slice(0,400)}))};
+      }
+      const generated = [result.analysis, ...(result.rankedNews ?? []).map(item => item.reason)];
+      if (generated.some(text => !containedAnalysis(text, evidence))) {
+        return Response.json({code:'unverified_ai_output',error:'AI returned a claim that could not be verified against the observed data. The calculated results remain available. Try again.'},{status:502});
       }
       return Response.json(result,{headers:{'Cache-Control':'no-store'}});
     } catch {
