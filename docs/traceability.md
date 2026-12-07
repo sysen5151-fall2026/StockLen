@@ -6,6 +6,8 @@ Current product: UC.1 Start with News and UC.2 Start with Stocks. See [native wo
 |---|---|---|---|---|
 | N-01 | SR-01, SYS-F-01 | F.1; UC.1.1/6, UC.2.1 | event-dashboard.mjs, market-api.mjs, universe.mjs | site-data-api: stock-first ranges, ticker selection and date scope; user task pending |
 | N-01, N-03 | SYS-F-02, DR-03/04, SWR-01 | F.2; UC.1/2 provider exchange | market-api.mjs, market-csv.mjs | site-data-api: source links, selected prices, dates, cache and cooldown; native T1/A2 historical baseline |
+| N-01 | [1.3.3 / 290897](https://cloud.innoslate.com/cornell/p/659/database/entity/290897) | F.2.2 / 269046; IO.03/IO.07 | market-api.mjs, market-csv.mjs | Native satisfaction link saved; controlled market response checks |
+| N-03 | [1.3.4 / 290899](https://cloud.innoslate.com/cornell/p/659/database/entity/290899) | F.2.2 / 269046; IO.04/IO.08 | market-api.mjs, news-ai.mjs | Native satisfaction link saved; controlled dated news checks |
 | N-01 | SR-01, SYS-F-03 | F.3; UC.1.9, UC.2.6/14 | event-ranking.mjs, event-dashboard.mjs | site-data-api: selected-stock return calculation; A1 controlled analysis; human verification pending |
 | N-02, N-03 | SR-02/03, SYS-F-04, SWR-04 | F.4; UC.1.11/14, UC.2.7/9/15/18 | news-ai.mjs, market-api.mjs | site-data-api: AI-02, evidence scope and ranked IDs; broad factual accuracy and on-device fallback pending |
 | N-01–04 | SR-01–04, SYS-F-05 | F.5; UC.1/2 results | index.html, dashboard.css, event-dashboard.mjs | product-package tests: interfaces and public assets; human workflow and usability pending |
