@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 96f4f866bbcb7ad495b3b5735189f60f7ef5d74d
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

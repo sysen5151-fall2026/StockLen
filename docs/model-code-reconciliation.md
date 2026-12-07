@@ -1,30 +1,16 @@
-# Evidence acquisition reconciliation
+# As-built model and code reconciliation
 
-The later submitted physical design selects F.2 (269035), implemented by P.2 (290840) with two leaf modules. [Source precedence](design-baseline.md), [audit and gaps](evidence-verification.md), [code trace](traceability.md) and [route audit](route-table.md) supersede the historical increment notes below for this component. The previous fixed UC.1 fixture is preserved as an earlier transport demonstration, not as the current scoring implementation.
+The current application implements the two workflows in [the published requirements](../requirements/PUBLISHED-WORKFLOWS.md). The [current consolidated trace](traceability.md) links the main functions, modules, tests and gaps. Earlier model-code observations remain available at [the fixed course baseline](https://github.com/sysen5151-fall2026/StockLen/tree/96f4f866bbcb7ad495b3b5735189f60f7ef5d74d/docs/model-code-reconciliation.md).
 
----
-
-# Model–code reconciliation
-
-| Model behavior | Code | Verification |
+| Model view | Realized implementation | Difference / record |
 |---|---|---|
-| UC.1.1 user selects pair/date | frontend form | Browser demonstration |
-| UC.1.2 UI transmits request | dashboard_ui.transmit_evaluation_request; POST /compare | HTTP smoke check |
-| UC.1.3 StockLens requests evidence | stocklens_system.query_external_data_feeds | Ordered participant test |
-| UC.1.4.1 X.02 returns market data | market_data_provider.return_market_data | First provider call and observation date |
-| UC.1.4.2 X.03 returns news evidence | news_provider.return_news_evidence | Second provider call and source ID |
-| UC.1.5 StockLens scoring | calculate_and_normalize_ranking_scores | Fixed values; no real formula in skeleton |
-| BMA 3.2.4 internal explanation coordination | ai_explanation_module.coordinate_explanation | Boundary check; native-view synchronization still pending |
-| UC.1.6 X.04 explanation | ai_model_service.synthesize_grounded_ai_explanation | Receives scores, source IDs and dates |
-| UC.1.7 UI renders | dashboard_ui; walking_skeleton/frontend/index.html | Scores, explanation and dated evidence shown |
-| UC.1.8 user inspects | Human operator | Not falsely marked as automated completion |
+| UC.1 Start with News | search, select, matched market returns and article explanation | replaces two-stock score flow; ADR-I06 |
+| UC.2 Start with Stocks | daily prices, overview and ranked news, optional inline analysis | uses the same Worker and shared interface functions |
+| F.1 / P.1 | browser input checks and server query validation | historical frozen-pair component not the deployed product |
+| F.2 / P.2 | Massive market/news queries, filtering, cached responses | one shared server handler implements both logical provider boundaries |
+| F.3 / P.3 | event-ranking.mjs and event-dashboard.mjs calculate observed moves | no weighted stock score or forecast |
+| F.4 / P.4 | news-ai.mjs and market-api.mjs | Gemini with bounded semantic guard, ADR-I05; browser fallback has separate limits |
+| F.5 / P.5 | current views and limitations in browser | no old comparison or evidence lab route |
+| P.0 / system boundary | one bundled Worker with static assets and API | local Node harness is a transition tool, not a second production architecture |
 
-Formal functional requirement IDs await the appropriate requirement-definition increment. UC.1 identifiers are model action IDs, not invented requirements. Python return values mediate X.04-to-UI delivery through StockLens. The browser mirror runs in one process; neither mirror nor Python stub demonstrates real network access to providers. Report model diagrams remain authoritative for the agreed concept.
-
-Five [emerging functional candidates](../requirements/FUNCTIONAL-CANDIDATES.md) now record proposed statements, stakeholder derivation, action allocation, implementation evidence and unresolved parameters for Milestone 1 review. None has been approved or added to Innoslate.
-
-Remaining team decisions: scoring definitions and weights, data provenance/windows, service provider selection, real AI integration, exception flows in later work, human provenance review and pilot. Historical lab sentiment values and later returns remain illustrative pending provenance.
-
-## Folder consolidation
-
-All executable UC.1 participants now live under `walking_skeleton/`. Participant names, model IDs, request/response fields and fixed-fixture behavior are unchanged. Browser-only source is in `walking_skeleton/browser/`; `scripts/build_site.py` assembles the existing public `skeleton.html` route. Native model allocation and stakeholder acceptance remain pending as above.
+The earlier design artifacts are historical; they must not be counted as current interface conformance. The current product has no old scoring source in the current branch. Native model-wide consistency and independent stakeholder acceptance remain to be checked.
