@@ -1,0 +1,2 @@
+# 2026-12-07 repository separation
+Scope: SR-04, SR-05, SR-06; UC.1 and UC.2, F.0–F.5. Keep current UI and Worker behavior unchanged. Remove obsolete comparison source and tests from current branch; preserve fixed historical evidence and run historical tests separately. Add local startup, handover, current trace and clean build tests. Dependencies: Python and Node standard libraries only. Human review: not yet recorded. No user acceptance or supplier compliance is claimed.

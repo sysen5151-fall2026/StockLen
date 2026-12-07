@@ -1,47 +1,34 @@
-# Run and hand over the demonstration
+# StockLens handover and operation
 
-This procedure supports SR-06. A second member must execute it and record the outcome before claiming acceptance.
+## Installation
 
-## Research dashboard
-
-Build with `python scripts/build_site.py` and serve with `python -m http.server 8080 --bind 127.0.0.1 --directory .site`. Visit `http://127.0.0.1:8080/` and compare two tickers. Inspect a ranked stock, change its chart window, and open the market source records. Stop the preview with Ctrl+C.
-
-## Windows PowerShell
-
-From the repository root, with Python 3.12 installed:
-
-```powershell
-py -3.12 -m venv walking_skeleton/backend/.venv
-./walking_skeleton/backend/.venv/Scripts/python.exe -m pip install -r walking_skeleton/backend/requirements.txt
-./walking_skeleton/backend/.venv/Scripts/python.exe -m uvicorn walking_skeleton.backend.main:app --host 127.0.0.1 --port 8765 --no-access-log
-```
-
-Open `http://127.0.0.1:8765`, select **Compare fixture**, inspect the two fixed scores, explanation and source. Ctrl+C stops the server. Confirm the page cannot be freshly loaded from that server afterward.
-
-## macOS / Linux
+Install Python 3.12.10 and Node 22.15.0; obtain the current repository. From its root:
 
 ```sh
-python3.12 -m venv walking_skeleton/backend/.venv
-walking_skeleton/backend/.venv/bin/python -m pip install -r walking_skeleton/backend/requirements.txt
-walking_skeleton/backend/.venv/bin/python -m uvicorn walking_skeleton.backend.main:app --host 127.0.0.1 --port 8765 --no-access-log
-```
-
-Use the same demonstration and shutdown steps. No real data/AI account or credential is required. Static website preview and HTTP backend are separate; the website does not host the backend.
-
-## Verification
-
-```powershell
-./walking_skeleton/backend/.venv/Scripts/python.exe -m unittest discover -s tests -v
-./walking_skeleton/backend/.venv/Scripts/python.exe scripts/check_http.py
-./walking_skeleton/backend/.venv/Scripts/python.exe scripts/check_baseline.py
-$env:PYTHON=(Resolve-Path ./walking_skeleton/backend/.venv/Scripts/python.exe).Path
+python scripts/build_site.py
+python scripts/build_worker.py .site dist/server/index.mjs
 node --test tests/*.test.mjs
+node scripts/run_local.mjs
 ```
 
-On macOS/Linux use `walking_skeleton/backend/.venv/bin/python` and `PYTHON=walking_skeleton/backend/.venv/bin/python node --test tests/*.test.mjs`. Separate stakeholder acceptance checks are intentionally unmet: `python -m unittest discover -s acceptance -v`.
+Visit http://127.0.0.1:8080. No third-party package installation or local data seeding is required. For real use, obtain approved Massive and Gemini access and set MASSIVE_API_KEY and GEMINI_API_KEY in the local shell environment before starting. Optionally set GEMINI_MODEL. Stop the server with Ctrl+C. For the hosted Worker, configure the same keys as server secrets, not browser fields. The public site is a separate deployment.
 
-## Handover or retirement
+## Demonstration and acceptance
 
-The team selects the transition path and names its owner. For handover, retain the commit/version, environment, source baseline, known gaps and these instructions; have the receiving member repeat setup, run and shutdown independently. For retirement, stop the local processes, identify records to retain and the responsible member, and review any actual service access for revocation. This fixed-stub increment creates no provider credentials; existing organization/repository access remains a separate team decision.
+1. Choose Start with News. Select a historical date range at least seven days before today, search, choose an article and stock, and select a 1/3/5-session window. Verify observed stock and SPY returns and signed difference; inspect dated evidence and AI explanation.
+2. Return home and choose Start with Stocks. Select one or more eligible stocks and a recent historical range. Compare displayed period movements with daily closes. If ranked articles are available, open one and inspect the inline analysis.
+3. Without keys, verify explicit limitations. Do not treat these as successful live results. Stop the local server and confirm it is no longer reachable.
 
-Record operator, date, commit, chosen path, each completed step, help required and unresolved steps. Leave results pending until performed; this guide alone does not pass MOE-06.
+Record operator, commit, date, environment, actual results and assistance required. An independent operator has not yet signed off. Automated clean-runner checks do not replace this exercise.
+
+## Data and known limits
+
+The 100-stock universe is a fixed November 20, 2026 iShares OEF holdings snapshot in website/research/universe.mjs. It is not a dynamically refreshed index. Review the snapshot before changing eligibility. Massive provides historical news and split-adjusted daily closes on request; the product reuses eligible cached responses and handles rate limits. Corporate actions, coverage gaps, outages or schema changes can prevent matched-window calculations or reduce coverage. Gemini generates explanations and article rankings using current evidence; a valid shape does not guarantee a true claim. The server rejects selected unsupported percentage and causal claims and invalid ranked IDs. On-device fallback and general factual accuracy remain limited. Always inspect original evidence. StockLens does not provide trading advice.
+
+## Support and retirement
+
+The receiving project maintainer is responsible for reviewing service terms, keeping keys secure, checking CI, monitoring provider schema/limits and updating the universe after review. The team must confirm the named maintainer at handover.
+
+Likely failures: (1) provider throttling or missing market data: allow cooldown and report missing coverage; (2) failed Gemini or invalid output: preserve computed results and retry only after resolving the service issue; (3) changed provider schema or stale stock universe: run regression tests, check source fields and update the model and requirements before deployment.
+
+On retirement, stop hosting and local processes, revoke dedicated service keys and remove retained local copies or cached generated outputs subject to provider terms. Preserve only the approved course model, source history, test records and decision records, with access limited as appropriate. Verify disposal with the receiving maintainer.
