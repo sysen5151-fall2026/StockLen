@@ -1,0 +1,43 @@
+name: Chapter 13 clean runner verification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, chapter13-14-verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproducible-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.15.0'
+      - name: Install historical fixture dependencies
+        run: python -m pip install -r walking_skeleton/backend/requirements.txt
+      - name: Run Python and Node verification
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/*.test.mjs
+      - name: Build current Worker
+        run: |
+          python scripts/build_site.py
+          python scripts/build_worker.py .site dist/server/index.mjs
+      - name: Test built Worker with no provider secrets
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import worker from './dist/server/index.mjs';
+          const root = 'https://stocklens.example';
+          const home = await worker.fetch(new Request(root + '/'), {});
+          assert.equal(home.status, 200);
+          assert.match(await home.text(), /StockLens/);
+          const missing = await worker.fetch(new Request(root + '/api/history?ticker=AAPL&from=2025-01-01&to=2025-01-02'), {});
+          assert.equal(missing.status, 503);
+          console.log('Built Worker home and missing-provider-secret check passed.');
+          EOF

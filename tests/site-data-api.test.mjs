@@ -211,3 +211,25 @@ test('market data reuses successful requests and honors provider cooldown', asyn
   assert.equal((await history('AAPL')).status, 200);
   assert.equal(calls, 2);
 });
+
+test('AI-02 contains well-formed but incorrect generated output while preserving submitted evidence', async () => {
+  const evidence = {kind:'stock-period', ticker:'AAPL', closes:[{day:'2026-11-01',close:100},{day:'2026-11-02',close:101}], periodReturn:'1.00%', dailyMoves:[{day:'2026-11-02',return:'1.00%'}], news:[{id:0,title:'Issuer update'}]};
+  const serialized = JSON.stringify(evidence);
+  const call = async (analysis, reason='The article may help explain the move.', id=0) => {
+    const api = createMarketApi(universe, async url => {
+      assert.equal(url.hostname,'generativelanguage.googleapis.com');
+      return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({analysis,rankedNews:[{id,reason}]})}]}}]});
+    });
+    return api(new Request('https://stocklens.example/api/event-analysis',{method:'POST', body:serialized}), {GEMINI_API_KEY:'test-only'});
+  };
+  const wrong = await call('The stock rose 900 percent and the article caused it.');
+  assert.equal(wrong.status,502);
+  assert.equal((await wrong.json()).code,'unverified_ai_output');
+  assert.equal((await call('The stock rose 1.00%.','The article caused the stock price rise.')).status,502);
+  assert.equal((await call('The stock rose 1.00%.','The stock rose 900%.')).status,502);
+  assert.equal((await call('The stock rose 1.00%.','Possible relevance.',999)).status,502);
+  const correct = await call('The stock rose 1.00%.');
+  assert.equal(correct.status,200);
+  assert.equal((await correct.json()).analysis,'The stock rose 1.00%.');
+  assert.equal(JSON.stringify(evidence),serialized);
+});
