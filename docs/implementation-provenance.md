@@ -4,6 +4,8 @@ Record date: 2026-12-07. Scope: SR-05, current published UC.1 and UC.2. This reg
 
 ## Record inventory
 
+A total of 24 documented AI-assisted engineering records were covered by the team-reported review. Of these, 22 were accepted and 2 were marked Modified. Three additional conversation-based revisions were recovered from historical summaries. Five native assumption-to-requirement trace links were established and verified. The denominator is the 24 preserved engineering records, excluding the template; individual AI-generation attempts may not correspond one-to-one with records.
+
 | Metric | Result |
 |---|---|
 | Existing engineering change records | 24 files (excluding TEMPLATE.md) |
