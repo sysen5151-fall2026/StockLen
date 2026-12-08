@@ -36,3 +36,40 @@ Human historical review signatures and assumption dispositions require the origi
 ## Repository scope and local operation (ADR-I06)
 
 The older fixture source is preserved at the fixed course-evidence commit. It is removed from the current branch, with historical tests run separately at that commit. The current product was copied from the cleanup branch into an isolated directory and built; 13/13 current Node tests passed. The local server served both entry links, returned HTTP 503 for a missing market-provider key and stopped on termination. This is a controlled operation check, not live provider or independent human acceptance.
+
+
+## December 7 supplementary Chapter 13 integration record
+
+### Current API and realistic-volume controlled replay
+
+The [current interface contract](current-api-contract.md) distinguishes the actual REST routes from the historical v0.1 YAML. Run [interface-load.mjs](../scripts/interface-load.mjs) with Node. Six batches of ten concurrent requests per route, 60 per route, 240 total; deterministic fixture transport, warm cache/coalescing included, no provider credentials. Each response is checked for status and expected payload. Node 24.22.3, isolated source, latest code/test commit [e9fcbe1](https://github.com/sysen5151-fall2026/StockLen/commit/e9fcbe1f5ffd654bccb17b364a89b21d010c36b9).
+
+| Interface | Trials | Failures | Median ms | P95 ms | Max response bytes | Fixture provider calls |
+|---|---:|---:|---:|---:|---:|---:|
+| News (200 articles) | 60 | 0 | 38.903 | 55.469 | 40898 | 1 |
+| Market window (100 stocks + SPY) | 60 | 0 | 2.340 | 7.557 | 8594 | 2 |
+| History (2 bars) | 60 | 0 | 0.550 | 0.989 | 76 | 1 |
+| AI (200 article inputs) | 60 | 0 | 3.521 | 5.607 | 117 | 60 |
+
+These are handler and serialization timings, not live vendor latency or browser rendering. The 60 repeated requests share inputs; uncached distinct-request and actual quota tests remain open. The same replay offers a clearly labeled synthetic API demonstration when keys are unavailable, not a complete offline UI demonstration.
+
+### Defect and root cause register
+
+| ID | Observed defect | Root cause | Correction / retest | Evidence |
+|---|---|---|---|---|
+| D-01 | Unsupported 900% output accepted | Interface specification defect | Bounded semantic check; AI-02 passes | [10e50cc](https://github.com/sysen5151-fall2026/StockLen/commit/10e50cc15e1f1dcc5e92f5abbd791f4790e23e50) |
+| D-02 | History route accepted explicit adjusted=false, returning HTTP 200 | Code defect: missing adjustment guard, although adjusted input was requested | HTTP 502 now; new test fails before correction and passes after; 16/16 full Node checks | [455fe12](https://github.com/sysen5151-fall2026/StockLen/commit/455fe12762992fb49d4c72f919eb2de9721e333c), [e9fcbe1](https://github.com/sysen5151-fall2026/StockLen/commit/e9fcbe1f5ffd654bccb17b364a89b21d010c36b9) |
+
+Two reproduced defects: interface 1/2, code 1/2, requirements 0/2. Chapter 7 should specify explicit adjustment flags and erroneous-but-valid AI content; Chapters 8 and 12 should test both rejection paths before integration. This distribution is only for reproduced defects. The historical [rate-limit record](../prompt-log/market-provider-rate-limits.md) describes a service constraint addressed by caching/cooldown; [news relevance](../prompt-log/news-relevance.md) and [scope revision](../prompt-log/event-and-stock-research.md) describe requirements/design changes, not additional proven defects. No fabricated historical defect count.
+
+### ADR-I07 — current interface contract and historical separation
+
+F.1 (269034), F.2 (269035), F.3 (269036), F.4 (269037), P.2 (290840), P.4 (290843), SYS-IF-02 (290915), SYS-IF-03 (290916), SYS-IF-04 (290917), IO.03/04/05/07/08/09, IF.01–04 and UC.1/2. The earlier pair/ten-stock local YAML contract no longer matches the live four-route REST adapter. Preserve it as historical and use current-api-contract.md for current routes. IF.01's explicit versioned request envelope is not implemented as a separate message. No change to accepted requirements.
+
+### ADR-I08 — adjusted history and remaining limits
+
+F.2.2 (269046), SYS-IN-02 (290920), CR-02 (290933), SYS-F-03 (290911), UC.2 (320075), IO.03/07 and IF.02. Reject explicitly unadjusted history instead of feeding it into observed-return calculations. An absent adjustment flag remains unconfirmed; full provider contract evidence remains open. The regression proves the explicit-false path, not live adjustment compliance.
+
+### ADR-I09 — residual interface realization
+
+SWR-03, SR-08, P.4 (290843), F.4 (269037), IO.05/09: server forwards the supplied evidence object, and on-device explanation lacks equivalent bounded semantic guard. SYS-IF-05 and IO.06: local errors/logs exist but dedicated maintainer delivery is not implemented. Do not equate these gaps with verified conformance. The receiving maintainer must confirm approved outbound schema, actual account entitlement, deployment model version and independent live handover. No new historical reviews or human acceptance claimed.
