@@ -1,3 +1,4 @@
+import { containedAnalysis, projectAiEvidence } from '../website/research/news-ai.mjs';
 /** The browser reaches a same-site API. The licensed provider key stays server-side. */
 const provider = 'https://api.massive.com';
 const eastern = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'longOffset' });
@@ -267,40 +268,6 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     return {bars};
   }
 
-// Reject generated quantitative claims outside the supplied evidence and explicit causal assertions.
-// This is a bounded check, not a general factual verifier.
-function containedAnalysis(text, evidence) {
-  const quantities = /([+\-−]?\d+(?:\.\d+)?)\s*(percentage points?|pp\b|%|percent\b)/gi;
-  const allowed = new Map([['percent', new Set()], ['points', new Set()]]);
-  function collect(value) {
-    if (typeof value === 'string') {
-      for (const match of value.matchAll(quantities)) {
-        const unit = /^(?:percentage|pp)/i.test(match[2]) ? 'points' : 'percent';
-        const n = Number(match[1].replace('−','-'));
-        allowed.get(unit).add(n);
-        allowed.get(unit).add(Math.abs(n));
-      }
-    } else if (Array.isArray(value)) value.forEach(collect);
-    else if (value && typeof value === 'object') Object.values(value).forEach(collect);
-  }
-  if (evidence.kind === 'stock-period') {
-    collect([evidence.periodReturn, evidence.dailyMoves]);
-    for (const ref of evidence.references ?? []) {
-      const bars = ref?.bars;
-      if (Array.isArray(bars) && bars.length >= 2 && bars[0].close > 0)
-        collect((100 * (bars.at(-1).close / bars[0].close - 1)).toFixed(2) + '%');
-    }
-  } else {
-    collect([evidence.spyReturn, evidence.stocks]);
-  }
-  for (const match of text.matchAll(quantities)) {
-    const unit = /^(?:percentage|pp)/i.test(match[2]) ? 'points' : 'percent';
-    const n = Number(match[1].replace('−','-'));
-    if (!Array.from(allowed.get(unit)).some(v => Math.abs(v - n) <= 0.011)) return false;
-  }
-  // Direct attribution of a price move to news is not supported by closing prices.
-  return !/\b(?:caused|drove|triggered|led to|resulted in)\b[^.!?]{0,100}\b(?:stock|shares?|prices?|returns?|rally|selloff|rise|fall|gain|loss|move|surge|decline)\b/i.test(text);
-}
 
   async function eventAnalysis(request, env) {
     const origin = request.headers.get('Origin');
@@ -310,12 +277,15 @@ function containedAnalysis(text, evidence) {
     try {
       const payload = await request.text();
       if (payload.length > 180000) return Response.json({error:'Select fewer stocks to generate analysis.'},{status:413});
-      const evidence = JSON.parse(payload);
+      const evidence = projectAiEvidence(JSON.parse(payload));
       const isPeriod = evidence?.kind === 'stock-period';
       const valid = isPeriod
         ? eligible.has(evidence.ticker) && Array.isArray(evidence.closes)
           && evidence.closes.length >= 2 && evidence.closes.length <= 31
+          && evidence.closes.every(bar => typeof bar.day === 'string' && Number.isFinite(bar.close) && bar.close > 0)
           && Array.isArray(evidence.news) && evidence.news.length <= 200
+          && evidence.news.every(item => Number.isSafeInteger(item.id) && typeof item.title === 'string')
+          && new Set(evidence.news.map(item => item.id)).size === evidence.news.length
         : Array.isArray(evidence?.stocks) && evidence.stocks.length > 0
           && evidence.stocks.length <= eligible.size
           && evidence.stocks.every(stock => eligible.has(stock?.ticker))
