@@ -60,10 +60,17 @@ const ai=createMarketApi(universe,async(url,options)=>{
 assert.equal((await ai(post(period),env,now)).status,200);
 assert.deepEqual(outbound,period);
 record('IV-05A','PASS','Expected period fixture transmitted unchanged to mocked Gemini; server-side header and host confirmed');
-const unapproved={...period,syntheticUnapprovedField:'NOT-A-SECRET'};
+const unapproved={...period,syntheticUnapprovedField:'NOT-A-SECRET',
+  closes:period.closes.map(b=>({...b,unknown:'SENTINEL'})),
+  news:period.news.map(n=>({...n,unknown:'SENTINEL'})),
+  references:[{ticker:'SPY',bars:[{day:'2025-02-24',close:100,unknown:'SENTINEL'}],unknown:'SENTINEL'}]};
 assert.equal((await ai(post(unapproved),env,now)).status,200);
-assert.equal(outbound.syntheticUnapprovedField,'NOT-A-SECRET');
-record('IV-05B','OPEN','Unknown synthetic sentinel field reached mocked Gemini; complete allowlist is not implemented');
+assert.equal(Object.hasOwn(outbound,'syntheticUnapprovedField'),false);
+assert.equal(JSON.stringify(outbound).includes('SENTINEL'),false);
+assert.deepEqual(outbound.closes,period.closes);
+assert.deepEqual(outbound.news,period.news);
+assert.deepEqual(outbound.references,[{ticker:'SPY',bars:[{day:'2025-02-24',close:100}]}]);
+record('IV-05B','PASS','Unknown top-level, nested bar, news and reference fields stripped; valid evidence retained');
 for(const [name,req,e,expected] of [
  ['cross-origin',post(period,{'Origin':'https://other.example'}),env,403],
  ['wrong method',get('event-analysis'),env,405],
