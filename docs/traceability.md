@@ -119,3 +119,18 @@ The verification column uses short names for these exact test cases (all in the 
 ## Decision record ADR-I06 — repository scope
 
 The current public build already excluded the earlier scoring pages. The old source and test fixtures are removed from the current product branch and preserved at the fixed commit above for course reproducibility. Current product checks run against current source. Historical checks run separately against the pinned commit and report their scope. Model entities affected: F.0–F.5, P.0–P.5, UC.1/2 and older fixture views. No requirement threshold or historical verdict is changed.
+
+
+## Supplementary native verification and current test evidence
+
+December 7: the current source and tests were executed locally from isolated copies. All 15 Node tests passed, including two new cases in [the fixed test commit](https://github.com/sysen5151-fall2026/StockLen/commit/f9b9a6f38914ea673716a0ea6c84b9a211a8d1a6). The matched-SPY test covered 60 deterministic reference cases (1, 3, 5 sessions), max absolute relative-return error 1.942890293094024e-16, against tolerance 1e-12. The missing-window test checked missing stock, missing SPY, incomplete window and unsupported window.
+
+| Existing Innoslate Test Case | Newly saved native verifies relationships | Evidence scope |
+|---|---|---|
+| [VVT-AI-02](https://cloud.innoslate.com/cornell/p/659/database/entity/327896) | SYS-IF-04, SYS-F-04, DR-08 | Controlled response containment and supported positive control |
+| [VVT-A1](https://cloud.innoslate.com/cornell/p/659/database/entity/327899) | DR-06, DR-04 | Matched return and missing-window checks, not full provider validation |
+| [VVT-A2](https://cloud.innoslate.com/cornell/p/659/database/entity/327900) | SYS-IF-02, SYS-IN-02, SYS-OUT-02, CR-02, CR-05, CR-08 | Mocked market transport, selected scope and dates |
+| [V-133](https://cloud.innoslate.com/cornell/p/659/database/entity/267737) | SYS-IF-03, SYS-IN-03, SYS-OUT-03, CR-03, CR-06, CR-09 | Mocked news query, provenance, pagination, no live compliance verdict |
+| [V-111](https://cloud.innoslate.com/cornell/p/659/database/entity/267725) | SYS-F-01, SYS-IN-01, DR-01, DR-02, P1-IN-01 | Controlled input scope and date validation; historical verdict unchanged |
+
+22 new native links were saved. No new requirement or Test Case was created. The original VVT-1 eight selected requirements remain unchanged. Live service conformance, approved complete outbound field schema, and independent human acceptance are not established by these results.
