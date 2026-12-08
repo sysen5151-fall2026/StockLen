@@ -10,11 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def main(source, target):
     types = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript"}
     paths = sorted(path for path in source.rglob("*") if path.is_file() and path.suffix in types)
-    assets = {"/" + path.relative_to(source).as_posix(): [types[path.suffix], path.read_text()] for path in paths}
-    provider = (ROOT / "server" / "market-api.mjs").read_text()
-    universe = (ROOT / "website" / "research" / "universe.mjs").read_text()
+    assets = {"/" + path.relative_to(source).as_posix(): [types[path.suffix], path.read_text(encoding="utf-8")] for path in paths}
+    provider = (ROOT / "server" / "market-api.mjs").read_text(encoding="utf-8")
+    shared = (ROOT / "website" / "research" / "news-ai.mjs").read_text(encoding="utf-8")
+    provider = provider.replace("import { containedAnalysis, projectAiEvidence } from '../website/research/news-ai.mjs';\n", "", 1)
+    universe = (ROOT / "website" / "research" / "universe.mjs").read_text(encoding="utf-8")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(provider + "\n" + universe + "\nconst buildCommit = " + json.dumps(os.environ.get("STOCKLENS_BUILD_COMMIT", "local-unpinned")) + ";\nconst assets = " + json.dumps(assets) + """
+    target.write_text(shared + "\n" + provider + "\n" + universe + "\nconst buildCommit = " + json.dumps(os.environ.get("STOCKLENS_BUILD_COMMIT", "local-unpinned")) + ";\nconst assets = " + json.dumps(assets) + """
 const api = createMarketApi(universe);
 export default {
   async fetch(request, env) {
@@ -36,3 +38,4 @@ export default {
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]), Path(sys.argv[2]))
+
