@@ -16,7 +16,9 @@ Record date: 2026-12-07. Scope: SR-05, current published UC.1 and UC.2. This reg
 | Explicit current requirement mappings below | 5 |
 | Version-evidenced constraint-to-requirement chains | 5 (3 stakeholder and 2 workflow shall-statements) |
 | Historical implementation dispositions recovered from Git diffs | 3 (1 rejected feature, 2 modified implementations) |
+| Native assumption-to-requirement links added and verified in current model | 5 |
 | Historical native assumptions formally promoted into requirements | Original count not established |
+| Recovered conversation-based revision cases | 3 (documentation/presentation; summaries, not raw transcripts) |
 
 ## Review register
 
@@ -114,6 +116,32 @@ Five examples have an identifiable earlier development constraint and a versione
 | AT-05 | Article drill-down should preserve the user's stock-period research context. | UC.2.12 (320089) / UC.2.18 (320166) workflow shall-statement: show article analysis inline with stock/SPY comparisons. | [Record 20](../prompt-log/research-workflow-entry.md); [workflow requirement/action synchronization](https://github.com/sysen5151-fall2026/StockLen/commit/af5c536b54a52f7444f736502deee3b5d0b4b00b) |
 
 Summary: 3 version-evidenced historical implementation decisions (1 rejected feature, 2 modified implementations); 5 documented constraint-to-requirement chains (3 stakeholder requirements, 2 workflow shall-statements); 5 controlled AI-02 outputs (4 rejected, 1 accepted). These are different denominators. The complete historical raw AI output inventory and the count of native assumptions formally promoted at the time remain unknown.
+
+## Native assumption reconciliation (current model)
+
+Five Statement entities with Assumption labels and native **traced to** relationships were added in the current Innoslate project on December 7, 2026 (Eastern time). The relationships were checked in the saved entity views. They formalize the five earlier design constraints now; they are not backdated to the original implementation.
+
+| Assumption | Native relation target | Entity ID |
+|---|---|---|
+| [AS-01 Beginner investor knowledge](https://cloud.innoslate.com/cornell/p/659/database/entity/328011) | [SR-02 Explain observed stock movements](https://cloud.innoslate.com/cornell/p/659/database/entity/216548) | 328011 |
+| [AS-02 Uncertain underlying event date](https://cloud.innoslate.com/cornell/p/659/database/entity/328016) | [SR-03 Dated supporting evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/216549) | 328016 |
+| [AS-03 Comparable observation window](https://cloud.innoslate.com/cornell/p/659/database/entity/328017) | [SR-01 Comparable observed stock results](https://cloud.innoslate.com/cornell/p/659/database/entity/216547) | 328017 |
+| [AS-04 Limited news attention](https://cloud.innoslate.com/cornell/p/659/database/entity/328021) | [1.2.1 Provide Research Results and Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/264899) (five-article limit) | 328021 |
+| [AS-05 Continuous stock research context](https://cloud.innoslate.com/cornell/p/659/database/entity/328022) | [1.2.1 Provide Research Results and Evidence](https://cloud.innoslate.com/cornell/p/659/database/entity/264899) (inline article analysis) | 328022 |
+
+No requirement was duplicated or rewritten. The model uses the native trace relationship, not Requirement-to-Requirement derivation.
+
+## Selected historical conversation-based revisions
+
+The following three cases come from retrieved dated summaries of last week's StockLens project conversations. They are paraphrased and relate to documentation and presentation outputs; the raw transcripts are not available in this register. They are not counted as implementation-code or live model-output cases.
+
+| Date (UTC, 2026) | Human feedback | AI-assisted result and disposition |
+|---|---|---|
+| Nov 30, 05:03–05:13 | Replace long Key need descriptions with short keywords and retain an editable table. | Revised six-row, four-column stakeholder table; Modified. |
+| Nov 30, 06:11 | Distinguish the traceability excerpt from the complete set of eight stakeholder requirements; fill missing content. | Explained the four-entry excerpt versus SR-01–SR-08 coverage; Modified documentation response. |
+| Nov 30, 19:31–19:34 | Use a one-trading-session demonstration and avoid hard-coding example stocks, so the demo works for any two eligible selections. | Revised three-minute demo script includes generic news-first and stock-first workflows, SPY comparison and AI interpretation; Modified. |
+
+These three cases provide specific human feedback and a revised assistant output. Their inclusion does not imply that all original generation attempts, exact words, or all historical accept/reject decisions have been recovered.
 
 ## Disposition and evidence limits
 
