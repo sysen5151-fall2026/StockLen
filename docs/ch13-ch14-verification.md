@@ -73,3 +73,17 @@ F.2.2 (269046), SYS-IN-02 (290920), CR-02 (290933), SYS-F-03 (290911), UC.2 (320
 ### ADR-I09 — residual interface realization
 
 SWR-03, SR-08, P.4 (290843), F.4 (269037), IO.05/09: server forwards the supplied evidence object, and on-device explanation lacks equivalent bounded semantic guard. SYS-IF-05 and IO.06: local errors/logs exist but dedicated maintainer delivery is not implemented. Do not equate these gaps with verified conformance. The receiving maintainer must confirm approved outbound schema, actual account entitlement, deployment model version and independent live handover. No new historical reviews or human acceptance claimed.
+
+
+## Additional cold-cache interface verification
+
+A second controlled replay was executed against the repository handler, using a fresh API instance per trial, distinct fixture requests, 25 ms injected delay per provider call, and ten trials at each of concurrency 1, 5 and 10 per route. Stock selection sizes ranged from 1 to 100. The replay checks HTTP status, payload and selected-stock coverage. It made no external requests and used no credentials. Reproduce with `node scripts/interface-cold-load.mjs` ([fixed script commit](https://github.com/sysen5151-fall2026/StockLen/commit/1ba150ac7d6f9dfeeacd2a4c73e50f142062242b)).
+
+| Route | Trials | Failures | Median ms | P95 ms | P95 at concurrency 1 / 5 / 10 (ms) | Max response bytes | Fixture provider calls |
+|---|---:|---:|---:|---:|---|---:|---:|
+| News | 30 | 0 | 35.587 | 59.605 | 43.555 / 63.886 / 59.605 | 41698 | 30 |
+| Market window | 30 | 0 | 51.835 | 54.442 | 54.442 / 53.199 / 54.781 | 8594 | 60 |
+| History | 30 | 0 | 25.721 | 26.387 | 26.332 / 26.810 / 26.213 | 76 | 30 |
+| AI analysis | 30 | 0 | 28.178 | 33.569 | 28.564 / 28.986 / 33.856 | 93 | 30 |
+
+120/120 nominal checks passed; a separate cooldown sequence produced HTTP 429, 429, 200. The first response supplied Retry-After=1; the next request was blocked without calling the fixture provider, and retry after 1.1 seconds succeeded. This is repeatable controlled evidence rather than measured live service latency. The previous 240 warm/shared-cache checks remain separate. The hosting log review returned four events (three successful static asset loads and one sitemap 404), without supplier API timing measurements. No additional live calls were made on the non-authorized public-data deployment. Actual vendor latency and quotas require authorized private account measurements; no live-load pass is claimed. No production product code or deployment changed.
