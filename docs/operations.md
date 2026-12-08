@@ -32,3 +32,8 @@ The receiving project maintainer is responsible for reviewing service terms, kee
 Likely failures: (1) provider throttling or missing market data: allow cooldown and report missing coverage; (2) failed Gemini or invalid output: preserve computed results and retry only after resolving the service issue; (3) changed provider schema or stale stock universe: run regression tests, check source fields and update the model and requirements before deployment.
 
 On retirement, stop hosting and local processes, revoke dedicated service keys and remove retained local copies or cached generated outputs subject to provider terms. Preserve only the approved course model, source history, test records and decision records, with access limited as appropriate. Verify disposal with the receiving maintainer.
+
+
+## Offline demonstration (synthetic data)
+
+Run `node scripts/run_fixture_demo.mjs` and open http://127.0.0.1:8081. No keys or remote calls. The page explicitly labels all prices, news and explanations as synthetic. Start with News: search Apple on February 26, 2025, choose the synthetic article, AAPL/MSFT and one session. Start with Stocks: choose AAPL, February 24–28, 2025, then open the ranked article. The fixture uses the actual current browser modules and API handler with injected provider responses. HTTP smoke checks confirmed the page and all four API routes. This is not live provider or independent human acceptance. Stop with Ctrl+C. For route load verification run `node scripts/interface-load.mjs`. See [current API contract](current-api-contract.md).
