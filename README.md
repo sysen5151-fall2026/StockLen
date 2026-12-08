@@ -35,3 +35,8 @@ Open http://127.0.0.1:8080. For live data and AI, supply MASSIVE_API_KEY and GEM
 The former two-stock comparison, walking skeleton and experimental local scoring interfaces are no longer on the current product branch. Their source, tests, and contemporaneous records are preserved at [the fixed course-evidence commit](https://github.com/sysen5151-fall2026/StockLen/tree/96f4f866bbcb7ad495b3b5735189f60f7ef5d74d). The historical verification workflow checks that fixed commit separately. Historical passes do not establish current-product or stakeholder acceptance. The original requirements and prompt log are retained as course records, not new product interfaces.
 
 GitHub Pages serves an entry point redirecting to the hosted Worker; local startup serves the same bundled UI and data handler. A successful Pages job does not certify live provider availability.
+
+
+## Offline demonstration (synthetic data)
+
+Run `node scripts/run_fixture_demo.mjs` and open http://127.0.0.1:8081. No keys or remote calls. The page explicitly labels all prices, news and explanations as synthetic. Start with News: search Apple on February 26, 2025, choose the synthetic article, AAPL/MSFT and one session. Start with Stocks: choose AAPL, February 24–28, 2025, then open the ranked article. The fixture uses the actual current browser modules and API handler with injected provider responses. HTTP smoke checks confirmed the page and all four API routes. This is not live provider or independent human acceptance. Stop with Ctrl+C. For route load verification run `node scripts/interface-load.mjs`. See [current API contract](docs/current-api-contract.md).
