@@ -1,6 +1,6 @@
 # Implementation provenance and retrospective reconciliation
 
-Record date: 2026-12-07. Scope: SR-05, current published UC.1 and UC.2. This is a retrospective AI-assisted documentation review, not an independent human sign-off or a reconstruction of undocumented historical decisions.
+Record date: 2026-12-07. Scope: SR-05, current published UC.1 and UC.2. This register documents a retrospective human review confirmed by a Team 29 product developer on 2026-12-07 (reviewer ID HR-01). It is not an independent teammate sign-off or a reconstruction of undocumented historical decisions.
 
 ## Record inventory
 
@@ -8,14 +8,17 @@ Record date: 2026-12-07. Scope: SR-05, current published UC.1 and UC.2. This is 
 |---|---|
 | Existing engineering change records | 24 files (excluding TEMPLATE.md) |
 | Records inventoried in this review | 24 |
-| Named independent human reviewer confirmed in records | Not established |
+| Human reviewer (retrospective) | HR-01, Team 29 product developer, 2026-12-07 |
+| Human-confirmed review of engineering records | 6 of 24 (4 Accepted, 2 Modified, 0 Rejected); 18 not confirmed |
+| Independent human reviewer | Not established |
+| Controlled AI-02 fixture outputs | 1 accepted, 4 rejected by automated checks |
 | Historical accepted, modified or rejected AI output counts | Not established; change descriptions do not establish output-level decisions |
 | Explicit current requirement mappings below | 5 |
 | Historical assumptions formally converted into requirements | Not established |
 
 ## Review register
 
-The following inventory records the documented decision or requested scope, not an assertion that all generated changes were accepted. For each record, a teammate can add reviewer name, actual review date, Accepted/Modified/Rejected decision, rationale and evidence link following their own review.
+The following inventory records documented scope and the six retrospective dispositions confirmed by HR-01 on 2026-12-07. Dispositions apply to engineering records and current implementation, not to every historical generated output. The other 18 records remain unconfirmed.
 
 | ID | Existing record | Documented scope or disposition | Human review |
 |---|---|---|---|
@@ -29,20 +32,37 @@ The following inventory records the documented decision or requested scope, not 
 | 8 | [M1-folder-consolidation](../prompt-log/M1-folder-consolidation.md) | Historical folder consolidated | Not confirmed |
 | 9 | [UC1-pages-reconciliation](../prompt-log/UC1-pages-reconciliation.md) | Stub/demo and provider boundary reconciled | Not confirmed |
 | 10 | [UC1-walking-skeleton](../prompt-log/UC1-walking-skeleton.md) | Historical nominal stub scoped | Not confirmed |
-| 11 | [beginner-market-explanations](../prompt-log/beginner-market-explanations.md) | Explanation and dates refined; unverified event date stays null | Not confirmed |
-| 12 | [event-and-stock-research](../prompt-log/event-and-stock-research.md) | Forecasting excluded from current interface | Not confirmed |
+| 11 | [beginner-market-explanations](../prompt-log/beginner-market-explanations.md) | Explanation and dates refined; unverified event date stays null | Accepted — HR-01, 2026-12-07 |
+| 12 | [event-and-stock-research](../prompt-log/event-and-stock-research.md) | Forecasting excluded from current interface | Modified — HR-01, 2026-12-07 |
 | 13 | [expanded-universe](../prompt-log/expanded-universe.md) | Historical universe expanded within 100 | Not confirmed |
-| 14 | [generated-event-analysis](../prompt-log/generated-event-analysis.md) | Evidence-grounded event interpretation scoped | Not confirmed |
+| 14 | [generated-event-analysis](../prompt-log/generated-event-analysis.md) | Evidence-grounded event interpretation scoped | Modified — HR-01, 2026-12-07 |
 | 15 | [local-market-import](../prompt-log/local-market-import.md) | Historical local import and constraints | Not confirmed |
-| 16 | [market-provider-rate-limits](../prompt-log/market-provider-rate-limits.md) | Provider cooldown and cache handling scoped | Not confirmed |
+| 16 | [market-provider-rate-limits](../prompt-log/market-provider-rate-limits.md) | Provider cooldown and cache handling scoped | Accepted — HR-01, 2026-12-07 |
 | 17 | [multi-stock-news](../prompt-log/multi-stock-news.md) | Historical expanded selection and observed event returns | Not confirmed |
 | 18 | [news-relevance](../prompt-log/news-relevance.md) | Evidence-backed relevance scoped | Not confirmed |
 | 19 | [research-dashboard](../prompt-log/research-dashboard.md) | Historical dashboard and chart scope | Not confirmed |
-| 20 | [research-workflow-entry](../prompt-log/research-workflow-entry.md) | Inline article detail, scrolling, and retry-only-on-failure specified | Not confirmed |
+| 20 | [research-workflow-entry](../prompt-log/research-workflow-entry.md) | Inline article detail, scrolling, and retry-only-on-failure specified | Accepted — HR-01, 2026-12-07 |
 | 21 | [single-product-site](../prompt-log/single-product-site.md) | Historical public site consolidation | Not confirmed |
-| 22 | [stock-period-analysis](../prompt-log/stock-period-analysis.md) | Maximum five eligible distinct articles and ID validation specified | Not confirmed |
+| 22 | [stock-period-analysis](../prompt-log/stock-period-analysis.md) | Maximum five eligible distinct articles and ID validation specified | Accepted — HR-01, 2026-12-07 |
 | 23 | [website-data-integration](../prompt-log/website-data-integration.md) | Licensed data routes and missing evidence handling scoped | Not confirmed |
 | 24 | [yahoo-event-ranking](../prompt-log/yahoo-event-ranking.md) | Historical observed relative return ranking scoped | Not confirmed |
+
+## Confirmed retrospective human review
+
+Reviewer: HR-01 (Team 29 product developer; name not published). Review date: December 7, 2026. Reviewed snapshot: commit [8654246](https://github.com/sysen5151-fall2026/StockLen/commit/8654246f729e8a6372770ee141049361912691e4). The reviewer confirmed all six dispositions after examining the technical review findings. Modified means a qualified disposition, not a claim that further code changes were made during this review.
+
+| Record | Decision | Reason and evidence |
+|---|---|---|
+| 11 Beginner Market Explanations | Accepted | Plain-language explanation and distinct dates; unknown underlying date remains null. [Dashboard](../website/research/event-dashboard.mjs#L390-L421); SR-02/03. |
+| 12 Event and Stock Research | Modified | Forecasting removed from current interface; unused historical forecast helpers remain in [news-ai.mjs](../website/research/news-ai.mjs#L134-L222). SR-01/02. |
+| 14 Generated Event Analysis | Modified | Automatic generation and fallback exist, but on-device AI does not use the same bounded server-side output guard. [Dashboard](../website/research/event-dashboard.mjs#L384-L437); [server](../server/market-api.mjs#L269-L302). SR-02/03. |
+| 16 Market Provider Rate Limits | Accepted | Cache, request coalescing and HTTP 429 cooldown are implemented; [controlled test](../tests/site-data-api.test.mjs#L194-L213). F.2.1/R-03. |
+| 20 Research Workflow Entry | Accepted | Inline article detail, automatically started analysis and retry-on-failure behavior are present. [Dashboard](../website/research/event-dashboard.mjs#L442-L465), [period UI](../website/research/event-dashboard.mjs#L567-L623); UC.2.12/18. |
+| 22 Stock Period Analysis | Accepted | Server limits rankings to five unique supplied IDs and requires reasons. [Server](../server/market-api.mjs#L354-L368); UC.2.9/F.4. |
+
+## Separate automated AI output evidence
+
+The [AI-02 regression test](../tests/site-data-api.test.mjs#L215-L235) uses controlled simulated Gemini responses. It asserts four rejected outputs (HTTP 502): fabricated 900% return with causal attribution; direct unsupported causal attribution; incorrect return in a news reason; and invalid article ID. One valid 1.00% return fixture is accepted (HTTP 200). The [Verify and publish CI run](https://github.com/sysen5151-fall2026/StockLen/actions/runs/47957671292) succeeded on the reviewed snapshot. These five cases are automated fixture outcomes, not five historical human review decisions or live Gemini samples.
 
 ## Current design constraints and requirement reconciliation
 
@@ -60,4 +80,4 @@ See [current published workflow requirements](../requirements/PUBLISHED-WORKFLOW
 
 ## Disposition and evidence limits
 
-Forecasting was explicitly removed from product scope; inline article analysis and the five-article limit are documented design refinements. These are not counted as rejected AI outputs without the original output and an actual review decision. The records contain historical automated verification evidence, but do not establish independent human approval. No product code, model entity, requirement wording or test verdict was changed by this documentation review.
+Forecasting was explicitly removed from product scope; inline article analysis and the five-article limit are documented design refinements. These are not counted as rejected AI outputs without the original output and an actual review decision. The six confirmed retrospective decisions establish human review of selected engineering records, not independent approval or a complete historical AI-output disposition count. No product code, model entity, requirement wording or test verdict was changed by this documentation review.
