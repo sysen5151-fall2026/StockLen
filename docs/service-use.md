@@ -13,3 +13,18 @@ N-08 includes approved AI access; SR-08 covers request content. The submitted re
 ## Public event dashboard
 
 The public event workflow uses the same-origin data routes with a deployment-level `MASSIVE_API_KEY`. The key must be associated with terms permitting the intended audience to view news, prices and derived results. The website returns an explicit service status if no account is configured. Automated tests use local provider responses and do not establish live authorization, coverage or actual-use conformance.
+
+
+## Current service acceptance — December 7
+
+The first table above is the retained historical local baseline, not the current deployed architecture.
+
+| Supplied element | Decision, source and version | Technical acceptance evidence | Remaining approval |
+|---|---|---|---|
+| Massive data | Reuse, api.massive.com v2 news and aggregate endpoints; team-reported free tier | Current route tests, D-02 rejection, 180 controlled market/news/history calls; server-only key | Account-owner permission, redistribution audience, retention and cost limits not independently established |
+| Gemini | Reuse, hosted REST v1beta; source default gemini-3.5-flash-lite; optional GEMINI_MODEL | AI-02 rejection/positive control, 60 controlled concurrent replay calls | Actual deployed model override and approved outbound fields not confirmed; provider agreement and data handling approval needed |
+| Node/Python | Reuse, clean-runner Node 22.15.0 / Python 3.12.10; local test Node 24.22.3 | No application dependency installation; local 16/16 tests and 240/240 controlled replay | No-key fixture is not actual vendor acceptance |
+| Worker / Pages | Reuse; Worker module bundled from source and Pages entry redirects to separate deployment | Clean runner and local server smoke; synthetic demo separately tested | Exact deployed revision and account permissions not established |
+| Product-specific source | Make, Team 29 repo, current test commit e9fcbe1 | Build and 16/16 tests; both published workflow observations recorded earlier | Independent user and production deployment acceptance remain separate |
+
+Published supplier terms were previously referenced in the report. No new account-owner verification or human approval is claimed. See [current API contract](current-api-contract.md) and [integration evidence](ch13-ch14-verification.md).
