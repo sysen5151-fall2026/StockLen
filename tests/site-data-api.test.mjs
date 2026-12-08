@@ -277,3 +277,9 @@ test('DR-04 / DR-06: incomplete matched windows are reported and not silently fi
   assert.throws(()=>rankReaction([{ticker:'AAPL'}],new Map(),'2025-01-07',1),/SPY data are required/);
   assert.throws(()=>rankReaction([{ticker:'AAPL'}],market,'2025-01-07',2),/supported reaction window/);
 });
+
+test('D-02 / SYS-IN-02: explicitly unadjusted history is rejected rather than reported as adjusted evidence', async () => {
+  const api = createMarketApi(universe, async () => Response.json({adjusted:false,results:[{t:Date.parse('2025-02-25T15:00:00Z'),c:100}]}));
+  const response = await api(browserRequest('history',{ticker:'AAPL',from:'2025-02-25',to:'2025-02-27'}),env,new Date('2025-03-10T20:00:00Z'));
+  assert.equal(response.status,502);
+});
