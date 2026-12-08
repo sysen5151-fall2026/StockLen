@@ -326,3 +326,19 @@ test('D-06 / SWR-04: shared bounded AI guard rejects local false quantities and 
   for(const wrong of ['The stock rose 900%.','This article caused the stock price rise.','The stock rose 1.00 percentage points.',''])assert.equal(containedAnalysis(wrong,evidence),false);
   assert.equal(containedAnalysis('The stock rose 1.00%. It returned 0.50 percentage points more than SPY.',evidence),true);
 });
+
+test('D-07 / SYS-IN-02: history omits weekend bars and preserves Eastern session dates', async () => {
+  const now = new Date('2026-12-08T03:00:00Z');
+  const api = createMarketApi(universe, async url => {
+    assert.match(url.pathname, /range\/1\/day\/2026-12-01\/2026-12-07$/);
+    return Response.json({adjusted:true,results:[
+      {t:Date.parse('2026-12-04T05:00:00Z'),c:100},
+      {t:Date.parse('2026-12-05T05:00:00Z'),c:999},
+      {t:Date.parse('2026-12-07T00:00:00Z'),c:998},
+      {t:Date.parse('2026-12-07T05:00:00Z'),c:102}
+    ]});
+  });
+  const response = await api(browserRequest('history',{ticker:'AAPL',from:'2026-12-01',to:'2026-12-07'}),env,now);
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{bars:[{day:'2026-12-04',close:100},{day:'2026-12-07',close:102}]});
+});
