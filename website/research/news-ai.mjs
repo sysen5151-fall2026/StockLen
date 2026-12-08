@@ -219,3 +219,95 @@ export async function refineNewsOutlook(model, article, forecasts, horizon) {
     session.destroy();
   }
 }
+
+// Reject generated quantitative claims outside the supplied evidence and explicit causal assertions.
+// This is a bounded check, not a general factual verifier.
+export function containedAnalysis(text, evidence) {
+  if (typeof text !== 'string' || !text.trim() || !evidence || typeof evidence !== 'object') return false;
+  const quantities = /([+\-−]?\d+(?:\.\d+)?)\s*(percentage points?|pp\b|%|percent\b)/gi;
+  const allowed = new Map([['percent', new Set()], ['points', new Set()]]);
+  function collect(value) {
+    if (typeof value === 'string') {
+      for (const match of value.matchAll(quantities)) {
+        const unit = /^(?:percentage|pp)/i.test(match[2]) ? 'points' : 'percent';
+        const n = Number(match[1].replace('−','-'));
+        allowed.get(unit).add(n);
+        allowed.get(unit).add(Math.abs(n));
+      }
+    } else if (Array.isArray(value)) value.forEach(collect);
+    else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+  }
+  if (evidence.kind === 'stock-period') {
+    collect([evidence.periodReturn, evidence.dailyMoves]);
+    for (const ref of evidence.references ?? []) {
+      const bars = ref?.bars;
+      if (Array.isArray(bars) && bars.length >= 2 && bars[0].close > 0)
+        collect((100 * (bars.at(-1).close / bars[0].close - 1)).toFixed(2) + '%');
+    }
+  } else {
+    collect([evidence.spyReturn, evidence.stocks]);
+  }
+  for (const match of text.matchAll(quantities)) {
+    const unit = /^(?:percentage|pp)/i.test(match[2]) ? 'points' : 'percent';
+    const n = Number(match[1].replace('−','-'));
+    if (!Array.from(allowed.get(unit)).some(v => Math.abs(v - n) <= 0.011)) return false;
+  }
+  // Direct attribution of a price move to news is not supported by closing prices.
+  return !/\b(?:caused|drove|triggered|led to|resulted in)\b[^.!?]{0,100}\b(?:stock|shares?|prices?|returns?|rally|selloff|rise|fall|gain|loss|move|surge|decline)\b/i.test(text);
+}
+
+// Copy only the typed evidence schema used by StockLens' two research workflows.
+// A field allowlist is not a guarantee that free-text article content is safe or licensed.
+export function projectAiEvidence(input) {
+  const object = value => value && typeof value === 'object' && !Array.isArray(value);
+  if (!object(input)) return {};
+  const str = value => typeof value === 'string';
+  const num = value => typeof value === 'number' && Number.isFinite(value);
+  const bool = value => typeof value === 'boolean';
+  const date = value => str(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const ticker = value => str(value) && /^[A-Z][A-Z0-9.-]{0,14}$/.test(value);
+  const id = value => Number.isSafeInteger(value) && value >= 0;
+  const url = value => {
+    try { const u = new URL(value); return str(value) && u.protocol === 'https:' && !u.username && !u.password; }
+    catch { return false; }
+  };
+  const pick = (value, fields) => {
+    const out = {};
+    if (object(value)) for (const [name, check] of Object.entries(fields))
+      if (Object.hasOwn(value, name) && check(value[name])) out[name] = value[name];
+    return out;
+  };
+  const list = (value, check) => Array.isArray(value) ? value.filter(check) : undefined;
+  const rows = (value, fields) => Array.isArray(value) ? value.map(x => pick(x, fields)) : undefined;
+  const add = (out, key, value) => { if (value !== undefined) out[key] = value; };
+  const bar = {day:date, close:num};
+  const result = pick(input, {from:date,to:date});
+  if (input.kind === 'stock-period') {
+    Object.assign(result, pick(input,{kind:v=>v==='stock-period',ticker,periodReturn:str,newsAvailable:bool}));
+    add(result,'closes',rows(input.closes,bar));
+    add(result,'dailyMoves',rows(input.dailyMoves,{day:date,return:str}));
+    add(result,'references',Array.isArray(input.references)? input.references.map(ref=>{
+      const out=pick(ref,{ticker}); add(out,'bars',rows(ref?.bars,bar));return out;
+    }):undefined);
+    add(result,'news',Array.isArray(input.news)?input.news.map(item=>{
+      const out=pick(item,{id,title:str,summary:str,publishedAt:str,publisher:str});
+      add(out,'tickers',list(item?.tickers,ticker));return out;
+    }):undefined);
+  } else {
+    Object.assign(result,pick(input,{firstPostEventClose:date,spyReturn:str}));
+    if(object(input.article)){
+      const article=pick(input.article,{title:str,summary:str,publishedAt:str,source:str,url});
+      add(article,'linkedTickers',list(input.article.linkedTickers,ticker));
+      if (object(input.article.stockInsights)) article.stockInsights=Object.fromEntries(
+        Object.entries(input.article.stockInsights).filter(([key,value])=>ticker(key)&&object(value))
+        .map(([key,value])=>[key,pick(value,{sentiment:v=>['positive','neutral','negative'].includes(v),reasoning:str})])
+      );
+      result.article=article;
+    }
+    if(object(input.dates)) result.dates=pick(input.dates,{articlePublicationDate:date,analysisAnchorDate:date,
+      anchorSource:v=>['user_selected','article_publication'].includes(v),verifiedUnderlyingEventDate:v=>v===null||date(v)});
+    add(result,'stocks',rows(input.stocks,{ticker,sector:str,pre:str,first:str,full:str,relativeToSPY:str}));
+    add(result,'missing',list(input.missing,ticker));
+  }
+  return result;
+}
