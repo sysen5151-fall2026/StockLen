@@ -28,7 +28,8 @@ globalThis.Option=class extends E{constructor(text,value){super('option');this.t
 globalThis.IntersectionObserver=class{observe(){}unobserve(){}};
 globalThis.requestAnimationFrame=()=>0; // no canvas rendering claim
 globalThis.location={hash:'#news'}; globalThis.window=new E();window.scrollTo=()=>{};
-globalThis.LanguageModel={availability:async()=> 'available',create:async()=>({prompt:async()=> 'The stock rose 900% and this article caused the rise.',destroy(){}})};
+let localReply='The stock rose 900% and this article caused the rise.';
+globalThis.LanguageModel={availability:async()=> 'available',create:async()=>({prompt:async()=>localReply,destroy(){}})};
 const rows=[];const rec=(id,status,details)=>rows.push({id,status,details});
 const days=['2025-02-24','2025-02-25','2025-02-26','2025-02-27','2025-02-28'];
 const price=(symbol,day)=>100+days.indexOf(day)*(symbol==='SPY'?1:2);
@@ -63,9 +64,13 @@ const before=get('reaction-rows').textContent;assert.match(before,/3\.92%/);asse
 rec('IV-02A','PASS','UC.1 actual API 502: computed result state retained; invalid AI hidden; retry visible');
 mode='valid';await get('ai-button').click();await settled(()=>get('ai-interpretation').textContent.includes('Synthetic explanation'));
 assert.equal(get('reaction-rows').textContent,before);rec('IV-02B','PASS','UC.1 successful retry preserves price table text');
-mode='missing';await get('rank-button').click();await settled(()=>get('ai-interpretation').textContent.includes('900%'));
-assert.match(get('ai-status').textContent,/On-device AI/);assert.equal(get('reaction-rows').textContent,before);
-rec('IV-05E','OPEN','Actual UI accepted unsupported mocked on-device 900% causal claim after missing-key 503; no semantic guard');
+mode='missing';await get('rank-button').click();await settled(()=>get('ai-status').textContent.includes('could not be verified'));
+assert.equal(get('ai-result').hidden,true);assert.equal(get('ai-button').hidden,false);assert.equal(get('reaction-rows').textContent,before);
+localReply='The article caused the stock price rise.';await get('ai-button').click();await settled(()=>get('ai-status').textContent.includes('could not be verified'));
+assert.equal(get('ai-result').hidden,true);assert.equal(get('ai-button').hidden,false);
+localReply='The stock rose 3.92%. The underlying event date is unconfirmed.';await get('ai-button').click();await settled(()=>get('ai-status').textContent.includes('On-device AI'));
+assert.equal(get('ai-result').hidden,false);assert.match(get('ai-interpretation').textContent,/3\.92%/);assert.equal(get('reaction-rows').textContent,before);
+rec('IV-05E','PASS','Mocked on-device 900% and direct causal claims rejected; valid retry displayed; calculated table retained');
 mode='error';location.hash='#stocks';await window.emit('hashchange');await get('clear-stocks').click();await get('stock-picker').emit('change',{target:{value:'AAPL',checked:true}});
 get('study-start').value='2025-02-24';get('study-end').value='2025-02-28';await get('study-button').click();
 await settled(()=>get('study-rows').textContent.includes('AI news ranking is unavailable'));
@@ -74,4 +79,4 @@ const result=card.all().find(x=>x.attrs['aria-label']==='Stock period analysis t
 rec('IV-02C','PASS','UC.2 actual API 502: 8.00% result and chart element retained; AI hidden; retry visible (no canvas drawing)');
 mode='valid';await retry.click();await settled(()=>result.textContent.includes('Synthetic explanation'));assert.equal(result.hidden,false);assert.match(card.textContent,/8\.00%/);assert.equal(card.all().find(x=>x.attrs['aria-label']==='Ranked news').hidden,false);
 rec('IV-02D','PASS','UC.2 retry returned analysis and ranked news; period return unchanged');
-console.log(JSON.stringify({scope:'Node minimal DOM/event harness; unchanged UI and API modules; no real browser rendering or external calls',node:process.version,records:rows},null,2));
+console.log(JSON.stringify({scope:'Node minimal DOM/event harness; current UI and API modules; no real browser rendering or external calls',node:process.version,records:rows},null,2));
