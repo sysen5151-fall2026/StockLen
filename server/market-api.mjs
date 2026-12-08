@@ -259,6 +259,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     const payload = await get('/v2/aggs/ticker/' + ticker.replace('-', '.') + '/range/1/day/' + dateKey(from) + '/' + dateKey(to), {
       adjusted: 'true', sort: 'asc', limit: '100',
     }, key);
+    if (payload.adjusted === false) throw new ApiError(502, 'The provider returned unadjusted historical prices.');
     const bars = (payload.results ?? []).flatMap(({t, c}) => Number.isFinite(t) && Number.isFinite(c) && c > 0
       ? [{day:easternDate(new Date(t)), close:c}] : [])
       .filter(bar => bar.day >= dateKey(from) && bar.day <= dateKey(to))
@@ -395,3 +396,4 @@ Preserve the supplied figures and distinguish percent from percentage points. Do
     }
   };
 }
+
