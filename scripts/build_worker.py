@@ -1,5 +1,6 @@
 """Embed the StockLens site and data routes in a dependency-free Worker module."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,10 +14,13 @@ def main(source, target):
     provider = (ROOT / "server" / "market-api.mjs").read_text()
     universe = (ROOT / "website" / "research" / "universe.mjs").read_text()
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(provider + "\n" + universe + "\nconst assets = " + json.dumps(assets) + """
+    target.write_text(provider + "\n" + universe + "\nconst buildCommit = " + json.dumps(os.environ.get("STOCKLENS_BUILD_COMMIT", "local-unpinned")) + ";\nconst assets = " + json.dumps(assets) + """
 const api = createMarketApi(universe);
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname === '/api/build-version' && request.method === 'GET') {
+      return Response.json({commit:buildCommit}, {headers:{'Cache-Control':'no-store'}});
+    }
     const result = await api(request, env);
     if (result) return result;
     const path = new URL(request.url).pathname;
