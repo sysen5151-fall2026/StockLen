@@ -21,16 +21,16 @@ Model sources: [workflow allocations](../requirements/PUBLISHED-WORKFLOWS.md), [
 | N-01, N-03, N-04 | SR-01, SR-03, SR-04 | SWR-05 Configuration and Request Consistency | F.1/F.2; P.1/P.2; IO.10 | universe.mjs, event-dashboard.mjs, market-api.mjs | site-data-api: selected tickers, ranges and cooldown; complete interleaved-request inspection open |
 | N-01, N-04 | SR-01, SR-04 | SYS-F-01 Validate Research Requests | F.1; P.1; UC.1.1/6, UC.2.1 | event-dashboard.mjs, universe.mjs, market-api.mjs | site-data-api: stock-first range and selected ticker checks; full UI boundary demonstration open |
 | N-01, N-03 | SR-01, SR-03 | SYS-F-02 Acquire and validate dated evidence | F.2; P.2; IO.03/04/07/08 | market-api.mjs, market-csv.mjs | T1 31/31 and A2 60/60 historical controlled baseline; current provider route checks; live service acceptance open |
-| N-01 | SR-01 | SYS-F-03 Calculate Observed Returns and Benchmark Differences | F.3; P.3; UC.1.9, UC.2.6/14 | event-ranking.mjs, event-dashboard.mjs | A1 60/60, max error 4.44e-16 in retained controlled analysis; current selected-stock tests; human verification open |
+| N-01 | SR-01 | SYS-F-03 Calculate Observed Returns and Benchmark Differences | F.3; P.3; UC.1.9, UC.2.6/14 | event-ranking.mjs, event-dashboard.mjs | A1 60/60, max error 4.44e-16 in retained controlled analysis; current selected-stock tests; human verification open ; 60 matched-return reference cases passed (current) |
 | N-02, N-03, N-08 | SR-02, SR-03, SR-08 | SYS-F-04 Coordinate Evidence-Based AI Analysis | F.4; P.4; UC.1.11/14, UC.2.7/9/18 | news-ai.mjs, market-api.mjs | AI-02 bounded regression; ranked IDs checked; broad factual accuracy, fallback and user acceptance open |
 | N-01, N-02, N-03, N-04 | SR-01–04 | SYS-F-05 Present Research Results and Service Status | F.5; P.5; IO.02 | index.html, dashboard.css, event-dashboard.mjs | product-package tests and retained live observations; complete usability demonstration open |
 | N-04 | SR-04 | SYS-IF-01 Research User Interface | F.1/F.5; P.1/P.5; IO.01/02 | index.html, dashboard.css, event-dashboard.mjs | product-package tests verify research entry links; independent two-workflow usability open |
-| N-01, N-07 | SR-01, SR-07 | SYS-IF-02 Market Data Provider Interface | F.2; P.2; IO.03/07 | market-api.mjs, market-csv.mjs | site-data-api: selected price requests and cooldown; live provider compliance open |
+| N-01, N-07 | SR-01, SR-07 | SYS-IF-02 Market Data Provider Interface | F.2; P.2; IO.03/07 | market-api.mjs, market-csv.mjs | site-data-api: selected price requests and cooldown; live provider compliance open ; D-02 explicit unadjusted history rejected; 60 controlled window/history requests |
 | N-03, N-07 | SR-03, SR-07 | SYS-IF-03 News Provider Interface | F.2; P.2; IO.04/08 | market-api.mjs | site-data-api: historical filters, Eastern dates, safe source links and pagination; live provider compliance open |
 | N-02, N-08 | SR-02, SR-08 | SYS-IF-04 AI Model Service Interface | F.4; P.4; IO.05/09 | market-api.mjs, news-ai.mjs | AI-02 controlled response regression and ID validation; live and approved boundary review open |
 | N-06 | SR-06 | SYS-IF-05 System Maintainer Interface | F.0/F.5; P.0/P.5; IO.06 | operations.md, run_local.mjs, market-api.mjs | Controlled local startup and service errors observed; dedicated maintainer delivery channel and independent handover not verified |
 | N-01, N-04 | SR-01, SR-04 | SYS-IN-01 Accept Research Inputs | F.1; P.1; IO.01 | event-dashboard.mjs, market-api.mjs | site-data-api: selected symbols and invalid ranges; full UI demonstration open |
-| N-01, N-03 | SR-01, SR-03 | SYS-IN-02 Accept Dated Market Records | F.2; P.2; IO.07 | market-api.mjs, market-csv.mjs | Selected-price route checks; T1/A2 historical controlled pass; live provider coverage open |
+| N-01, N-03 | SR-01, SR-03 | SYS-IN-02 Accept Dated Market Records | F.2; P.2; IO.07 | market-api.mjs, market-csv.mjs | Selected-price route checks; T1/A2 historical controlled pass; live provider coverage open ; D-02 explicit unadjusted history rejected; 60 controlled window/history requests |
 | N-03 | SR-03 | SYS-IN-03 Accept Dated News Evidence | F.2; P.2; IO.08 | market-api.mjs | site-data-api: safe source links, dates, ticker filters and evidence join; live evidence inspection open |
 | N-02, N-08 | SR-02, SR-08 | SYS-IN-04 Accept AI Explanation Text | F.4; P.4; IO.09 | market-api.mjs, news-ai.mjs | AI-02 rejects unsupported numeric claims and invalid IDs; general semantic verification open |
 | N-01, N-04 | SR-01, SR-04 | SYS-IN-05 Accept Research Configuration | F.1/F.2; P.1/P.2; IO.10 | universe.mjs, event-dashboard.mjs, market-api.mjs | site-data-api: 1/2/99/100 selected tickers, date limits; configuration inspection and all UI options open |
@@ -40,15 +40,15 @@ Model sources: [workflow allocations](../requirements/PUBLISHED-WORKFLOWS.md), [
 | N-02, N-08 | SR-02, SR-08 | SYS-OUT-04 Provide AI Research Evidence Package | F.4; P.4; IO.05 | market-api.mjs, news-ai.mjs | AI-02 preserves submitted evidence in controlled test; complete outbound schema approval open |
 | N-04, N-06 | SR-04, SR-06 | SYS-OUT-05 Provide Service Status | F.5; P.5; IO.02/06 | market-api.mjs, event-dashboard.mjs, operations.md | site-data-api cooldown and no-key local smoke test; dedicated maintainer status and live retry demonstration open |
 | N-01, N-03 | SR-01, SR-03 | DR-03 (SYS-F-02; SYS-OUT-02/03; SWR-05) | F.2.1 / P.2.1 | market-api.mjs | route selected prices, news filters and dates; historical ``test_DR_03_full_universe_and_pair_queries`` (pinned baseline only) |
-| N-01, N-03 | SR-01, SR-03 | DR-04 (SYS-F-02; SYS-IN-02/03; SWR-01/05) | F.2.2 / P.2.2 | market-api.mjs, market-csv.mjs | selected prices and evidence join; full missing-data behavior open; historical ``test_DR_04_invalid_core_never_released`` (pinned baseline only) |
+| N-01, N-03 | SR-01, SR-03 | DR-04 (SYS-F-02; SYS-IN-02/03; SWR-01/05) | F.2.2 / P.2.2 | market-api.mjs, market-csv.mjs | selected prices and evidence join; full missing-data behavior open; historical ``test_DR_04_invalid_core_never_released`` (pinned baseline only) ; D-02 explicit unadjusted history rejected; 60 controlled window/history requests |
 | N-01, N-03 | SR-01, SR-03 | CR-01 (SYS-IN-01 / IF.01) | F.2.1 / P.2.1 | market-api.mjs | selected tickers and date scope; historical ``test_CR_01_accepts_request_context`` (pinned baseline only) |
-| N-01, N-03 | SR-01, SR-03 | CR-02 (SYS-IN-02 / IO.07) | F.2.2 / P.2.2 | market-api.mjs, market-csv.mjs | selected price route; historical ``test_CR_02_retains_market_fields`` (pinned baseline only) |
+| N-01, N-03 | SR-01, SR-03 | CR-02 (SYS-IN-02 / IO.07) | F.2.2 / P.2.2 | market-api.mjs, market-csv.mjs | selected price route; historical ``test_CR_02_retains_market_fields`` (pinned baseline only) ; D-02 explicit unadjusted history rejected; 60 controlled window/history requests |
 | N-03 | SR-03 | CR-03 (SYS-IN-03 / IO.08) | F.2.2 / P.2.2 | market-api.mjs | historical news and evidence join; historical ``test_CR_03_excludes_unsupported_news`` (pinned baseline only) |
 | N-01, N-03 | SR-01, SR-03 | CR-04 (SYS-IN-05 / IO.10) | F.2.2 / P.2.2 | market-api.mjs | selected ticker and date scope; configuration drift open; historical ``test_CR_04_rejects_configuration_drift`` (pinned baseline only) |
 | N-01, N-03 | SR-01, SR-03 | CR-05 (SYS-OUT-02 / IO.03) | F.2.1 / P.2.1 | market-api.mjs | selected prices; historical ``test_CR_05_market_contract`` (pinned baseline only) |
 | N-03 | SR-03 | CR-06 (SYS-OUT-03 / IO.04) | F.2.1 / P.2.1 | market-api.mjs | historical news filters and pagination; historical ``test_CR_06_news_contract_and_limit`` (pinned baseline only) |
 | N-01, N-03 | SR-01, SR-03 | CR-07 (SYS-F-02 / IF.02) | F.2.2 / P.2.2 | market-api.mjs | evidence join and missing sentiment; full gap reporting open; historical ``test_CR_07_valid_and_failed_envelopes`` (pinned baseline only) |
-| N-01, N-03 | SR-01, SR-03 | CR-08 (SYS-IF-02 / IO.03↔IO.07) | F.2.2 / P.2.2 | market-api.mjs | selected prices; query association live check open; historical ``test_CR_08_market_query_response_association`` (pinned baseline only) |
+| N-01, N-03 | SR-01, SR-03 | CR-08 (SYS-IF-02 / IO.03↔IO.07) | F.2.2 / P.2.2 | market-api.mjs | selected prices; query association live check open; historical ``test_CR_08_market_query_response_association`` (pinned baseline only) ; D-02 explicit unadjusted history rejected; 60 controlled window/history requests |
 | N-03 | SR-03 | CR-09 (SYS-IF-03 / IO.04↔IO.08) | F.2.2 / P.2.2 | market-api.mjs | historical news filters; query association live check open; historical ``test_CR_09_news_query_response_association`` (pinned baseline only) |
 | N-03 | SR-03 | CR-10 (SWR-01 / distinct dates, equivalence) | F.2.2 / P.2.2 | market-api.mjs | Eastern dates and safe source links; full distinct-date display open; historical ``test_CR_10_preserves_distinct_dates_and_sources`` (pinned baseline only) |
 | N-07 | SR-07 | CR-11 (SWR-02 / local provider gate only) | F.2.1 / P.2.1 | market-api.mjs | cooldown only; provider terms review open; historical ``test_CR_11_unreviewed_provider_blocked`` (pinned baseline only) |
@@ -61,7 +61,7 @@ Model sources: [workflow allocations](../requirements/PUBLISHED-WORKFLOWS.md), [
 | N-01, N-04 | SR-01, SR-04 | DR-01 | F.1.1 / P.1.1 | universe.mjs, event-dashboard.mjs, market-api.mjs | selected ticker and invalid range checks; full UI eligibility open |
 | N-01, N-04 | SR-01, SR-04 | DR-02 | F.1.2 / P.1.2; IF.01 | event-dashboard.mjs, market-api.mjs | stock-first ranges and Eastern date checks; explicit handoff inspection open |
 | N-01 | SR-01 | DR-05 | F.3.1 / P.3.1 | event-ranking.mjs, event-dashboard.mjs | selected price route; A1 historical controlled calculation; current largest move test open |
-| N-01 | SR-01 | DR-06 | F.3.2 / P.3.2 | event-ranking.mjs, event-dashboard.mjs | A1 historical; independent current matched-SPY comparison check open |
+| N-01 | SR-01 | DR-06 | F.3.2 / P.3.2 | event-ranking.mjs, event-dashboard.mjs | A1 historical; independent current matched-SPY comparison check open ; 60 matched-return reference cases passed (current) |
 | N-02, N-08 | SR-02, SR-08 | DR-07 | F.4.1 / P.4.1 | market-api.mjs, news-ai.mjs | AI-02; outbound schema inspection open |
 | N-02, N-03, N-08 | SR-02, SR-03, SR-08 | DR-08 | F.4.2 / P.4.2 | market-api.mjs, news-ai.mjs | AI-02 and on-device outlook selected ID/source check; general accuracy open |
 | N-01, N-03 | SR-01, SR-03 | DR-09 | F.5.1 / P.5.1 | event-dashboard.mjs, index.html | package entry checks; full displayed values and dates demonstration open |
@@ -72,7 +72,7 @@ Model sources: [workflow allocations](../requirements/PUBLISHED-WORKFLOWS.md), [
 | N-01, N-04 | SR-01, SR-04 | P1-IF-01 | F.1.2 → F.2.1 / P.1 → P.2 | event-dashboard.mjs, market-api.mjs | handoff contract inspection open; historical test_P1_IF_01_P2_handoff |
 | N-01, N-04 | SR-01, SR-04 | P1-NF-01 | F.1.2 / P.1.2; SWR-05 | event-dashboard.mjs, market-api.mjs | interleaved request inspection open; historical test_P1_NF_01_context_equivalence |
 | N-01, N-04 | SR-01, SR-04 | 1.1.1 / 264904 stock pair/date input → SYS-IN-01 | F.1; P.1; IO.01 | event-dashboard.mjs, market-api.mjs | site-data-api: selected symbols and invalid ranges; full UI demonstration open; earlier numbered baseline, not a new verdict |
-| N-01, N-03 | SR-01, SR-03 | 1.1.2 / 264903 market input → SYS-IN-02 | F.2; P.2; IO.07 | market-api.mjs, market-csv.mjs | Selected-price route checks; T1/A2 historical controlled pass; live provider coverage open; earlier numbered baseline, not a new verdict |
+| N-01, N-03 | SR-01, SR-03 | 1.1.2 / 264903 market input → SYS-IN-02 | F.2; P.2; IO.07 | market-api.mjs, market-csv.mjs | Selected-price route checks; T1/A2 historical controlled pass; live provider coverage open; earlier numbered baseline, not a new verdict ; D-02 explicit unadjusted history rejected; 60 controlled window/history requests |
 | N-03 | SR-03 | 1.1.3 / 264902 news input → SYS-IN-03 | F.2; P.2; IO.08 | market-api.mjs | site-data-api: safe source links, dates, ticker filters and evidence join; live evidence inspection open; earlier numbered baseline, not a new verdict |
 | N-02, N-08 | SR-02, SR-08 | 1.1.4 / 264901 AI text input → SYS-IN-04 | F.4; P.4; IO.09 | market-api.mjs, news-ai.mjs | AI-02 rejects unsupported numeric claims and invalid IDs; general semantic verification open; earlier numbered baseline, not a new verdict |
 | N-01, N-04 | SR-01, SR-04 | 1.1.5 / 264900 configuration input → SYS-IN-05 | F.1/F.2; P.1/P.2; IO.10 | universe.mjs, event-dashboard.mjs, market-api.mjs | site-data-api: 1/2/99/100 selected tickers, date limits; configuration inspection and all UI options open; earlier numbered baseline, not a new verdict |
@@ -82,7 +82,7 @@ Model sources: [workflow allocations](../requirements/PUBLISHED-WORKFLOWS.md), [
 | N-02, N-08 | SR-02, SR-08 | 1.2.4 / 264896 AI package → SYS-OUT-04 | F.4; P.4; IO.05 | market-api.mjs, news-ai.mjs | AI-02 preserves submitted evidence in controlled test; complete outbound schema approval open; earlier numbered baseline, not a new verdict |
 | N-04, N-06 | SR-04, SR-06 | 1.2.5 / 264895 service status → SYS-OUT-05 | F.5; P.5; IO.02/06 | market-api.mjs, event-dashboard.mjs, operations.md | site-data-api cooldown and no-key local smoke test; dedicated maintainer status and live retry demonstration open; earlier numbered baseline, not a new verdict |
 | N-04 | SR-04 | 1.3.1 / 264894 user interface → SYS-IF-01 | F.1/F.5; P.1/P.5; IO.01/02 | index.html, dashboard.css, event-dashboard.mjs | product-package tests verify research entry links; independent two-workflow usability open; earlier numbered baseline, not a new verdict |
-| N-01, N-07 | SR-01, SR-07 | 1.3.2 / 264893 market interface → SYS-IF-02 | F.2; P.2; IO.03/07 | market-api.mjs, market-csv.mjs | site-data-api: selected price requests and cooldown; live provider compliance open; earlier numbered baseline, not a new verdict |
+| N-01, N-07 | SR-01, SR-07 | 1.3.2 / 264893 market interface → SYS-IF-02 | F.2; P.2; IO.03/07 | market-api.mjs, market-csv.mjs | site-data-api: selected price requests and cooldown; live provider compliance open; earlier numbered baseline, not a new verdict ; D-02 explicit unadjusted history rejected; 60 controlled window/history requests |
 | N-03, N-07 | SR-03, SR-07 | 1.3.3 / 264892 news interface → SYS-IF-03 | F.2; P.2; IO.04/08 | market-api.mjs | site-data-api: historical filters, Eastern dates, safe source links and pagination; live provider compliance open; earlier numbered baseline, not a new verdict |
 | N-02, N-08 | SR-02, SR-08 | 1.3.4 / 264891 AI interface → SYS-IF-04 | F.4; P.4; IO.05/09 | market-api.mjs, news-ai.mjs | AI-02 controlled response regression and ID validation; live and approved boundary review open; earlier numbered baseline, not a new verdict |
 | N-06 | SR-06 | 1.3.5 / 264890 maintenance interface → SYS-IF-05 | F.0/F.5; P.0/P.5; IO.06 | operations.md, run_local.mjs, market-api.mjs | Controlled local startup and service errors observed; dedicated maintainer delivery channel and independent handover not verified; earlier numbered baseline, not a new verdict |
@@ -108,10 +108,14 @@ The verification column uses short names for these exact test cases (all in the 
 - Package: `Pages package contains only the StockLens product and connects its research views`
 - Package: `the GitHub Pages entry hands off to the running site without redirecting other hosts`
 
+- Route: `DR-06 / SYS-F-03: matched SPY returns agree with an independent reference over 60 cases`
+- Route: `DR-04 / DR-06: incomplete matched windows are reported and not silently filled`
+- Route: `D-02 / SYS-IN-02: explicitly unadjusted history is rejected rather than reported as adjusted evidence`
+
 ## Coverage and evidence scope
 
 - Inventory represented: 8/8 stakeholder requirements, 25/25 system specification entries, 18/18 P.2 component requirements and 14/14 other leaf requirements. These are 65 entries, with 16 earlier numbered obligations and two separately identified interface records additionally listed. They are not 83 independent new requirements.
-- The current test files are [site-data-api.test.mjs](../tests/site-data-api.test.mjs) and [product-package.test.mjs](../tests/product-package.test.mjs). The retained current product run was 13/13; no new execution is claimed here.
+- The current test files are [site-data-api.test.mjs](../tests/site-data-api.test.mjs) and [product-package.test.mjs](../tests/product-package.test.mjs). The initial current product run was 13/13, subsequent run 15/15, and latest run 16/16 after D-02.
 - Historical named Python checks are in [the pinned test file](https://github.com/sysen5151-fall2026/StockLen/blob/96f4f866bbcb7ad495b3b5735189f60f7ef5d74d/tests/test_functional_requirements.py). Historical results do not prove current live behavior.
 - An open item indicates a test or inspection still needed, not a pass. VCRM covers eight selected requirements and six Test Cases; this document does not assert full native verified-by coverage or independent stakeholder acceptance.
 - Module names identify current responsibilities; P.0–P.5 are logical assets, not necessarily separate deployment packages. See [published workflow specification](../requirements/PUBLISHED-WORKFLOWS.md) and [integration and verification record](ch13-ch14-verification.md).
@@ -134,3 +138,17 @@ December 7: the current source and tests were executed locally from isolated cop
 | [V-111](https://cloud.innoslate.com/cornell/p/659/database/entity/267725) | SYS-F-01, SYS-IN-01, DR-01, DR-02, P1-IN-01 | Controlled input scope and date validation; historical verdict unchanged |
 
 22 new native links were saved. No new requirement or Test Case was created. The original VVT-1 eight selected requirements remain unchanged. Live service conformance, approved complete outbound field schema, and independent human acceptance are not established by these results.
+
+## Current module reverse coverage
+
+| Module / build artifact | Requirement and function | Current evidence |
+|---|---|---|
+| index.html, dashboard.css, event-dashboard.mjs | SR-01–04; SYS-F-01/03/05; F.1/F.3/F.5 | package and data-route checks; live UI observations; full rendering test open |
+| universe.mjs | DR-01, SYS-IN-05; F.1 | 1/2/99/100 selection scope |
+| market-csv.mjs, event-ranking.mjs | DR-05/06, SYS-F-03; F.3 | 60 matched returns, missing window |
+| news-ai.mjs | SR-02/03, DR-08; F.4 | relevance, missing evidence and on-device bounded tests |
+| server/market-api.mjs | SYS-IF-02/03/04, SYS-F-02/04; F.2/F.4 | current route suite, D-02, AI-02, 240 controlled load trials |
+| build_site.py, build_worker.py, run_local.mjs | SR-04/06; P.0/P.5 | clean-runner and no-key smoke; independent live acceptance open |
+| scripts/interface-load.mjs | SYS-IF-02/03/04, SYS-F-02/04 | 240 controlled route checks |
+
+Current contract and precise divergence records: [interface contract](current-api-contract.md), [ADR-I07–I09 and defect register](ch13-ch14-verification.md). This covers the identified deployed modules and build entry points, not every historical source file.
