@@ -263,7 +263,10 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     if (payload.adjusted === false) throw new ApiError(502, 'The provider returned unadjusted historical prices.');
     const bars = (payload.results ?? []).flatMap(({t, c}) => Number.isFinite(t) && Number.isFinite(c) && c > 0
       ? [{day:easternDate(new Date(t)), close:c}] : [])
-      .filter(bar => bar.day >= dateKey(from) && bar.day <= dateKey(to))
+      // Daily U.S. equity observations must not be presented as weekend sessions.
+      // Retain the supplier timestamp's Eastern calendar date; never relabel a bar.
+      .filter(bar => bar.day >= dateKey(from) && bar.day <= dateKey(to)
+        && parseDay(bar.day).getUTCDay() % 6 !== 0)
       .sort((a,b)=>a.day.localeCompare(b.day));
     return {bars};
   }
