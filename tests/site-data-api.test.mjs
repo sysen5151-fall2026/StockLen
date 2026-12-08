@@ -233,3 +233,47 @@ test('AI-02 contains well-formed but incorrect generated output while preserving
   assert.equal((await correct.json()).analysis,'The stock rose 1.00%.');
   assert.equal(JSON.stringify(evidence),serialized);
 });
+
+
+test('DR-06 / SYS-F-03: matched SPY returns agree with an independent reference over 60 cases', () => {
+  const dates = ['2025-01-06','2025-01-07','2025-01-08','2025-01-09','2025-01-10','2025-01-13','2025-01-14'];
+  const stocks = [{ticker:'AAPL'}, {ticker:'MSFT'}, {ticker:'NVDA'}];
+  let maxError = 0;
+  for (let i = 0; i < 60; i++) {
+    const window = [1,3,5][i % 3];
+    const starts = { SPY: 100, AAPL: 80, MSFT: 120, NVDA: 200 };
+    const moves = { SPY: i % 7 - 3, AAPL: i % 11 - 5, MSFT: 7 - i % 13, NVDA: i % 17 - 8 };
+    const sessions = dates.map((day, j) => ({day, stocks:Object.keys(starts).map(ticker=>({
+      ticker, close: starts[ticker] + moves[ticker] * j
+    }))}));
+    const result = rankReaction(stocks, hydrateSessions(sessions), '2025-01-07', window);
+    // The event date itself is excluded; the baseline and selected post-event close are matched.
+    assert.equal(result.before, dates[0]);
+    assert.equal(result.after, dates[window+1]);
+    const expected = stocks.map(({ticker})=>({ticker, relative:
+      moves[ticker]*(window+1)/starts[ticker] - moves.SPY*(window+1)/starts.SPY
+    }));
+    for (const row of result.covered) {
+      const ref = expected.find(x=>x.ticker===row.ticker);
+      maxError = Math.max(maxError, Math.abs(row.relative-ref.relative));
+      assert.ok(Math.abs(row.relative-ref.relative)<1e-12);
+    }
+    assert.equal(result.covered.length, 3);
+    assert.ok(result.covered.every((row,j,a)=>j===0||a[j-1].magnitude>=row.magnitude));
+    assert.ok(Math.abs(result.benchmarkReturn - moves.SPY*(window+1)/starts.SPY)<1e-12);
+  }
+  console.log('Matched-return reference: 60 cases; maximum absolute error:', maxError);
+});
+
+test('DR-04 / DR-06: incomplete matched windows are reported and not silently filled', () => {
+  const market = hydrateSessions([
+    {day:'2025-01-06',stocks:[{ticker:'SPY',close:100},{ticker:'AAPL',close:50},{ticker:'MSFT',close:80}]},
+    {day:'2025-01-08',stocks:[{ticker:'SPY',close:101},{ticker:'AAPL',close:55}]},
+  ]);
+  const result = rankReaction([{ticker:'AAPL'},{ticker:'MSFT'}],market,'2025-01-07',1);
+  assert.deepEqual(result.covered.map(x=>x.ticker),['AAPL']);
+  assert.deepEqual(result.missing.map(x=>x.ticker),['MSFT']);
+  assert.throws(()=>rankReaction([{ticker:'AAPL'}],market,'2025-01-07',3),/do not cover/);
+  assert.throws(()=>rankReaction([{ticker:'AAPL'}],new Map(),'2025-01-07',1),/SPY data are required/);
+  assert.throws(()=>rankReaction([{ticker:'AAPL'}],market,'2025-01-07',2),/supported reaction window/);
+});
