@@ -283,3 +283,46 @@ test('D-02 / SYS-IN-02: explicitly unadjusted history is rejected rather than re
   const response = await api(browserRequest('history',{ticker:'AAPL',from:'2025-02-25',to:'2025-02-27'}),env,new Date('2025-03-10T20:00:00Z'));
   assert.equal(response.status,502);
 });
+
+test('D-05 / SWR-03: event and period allowlists strip unknown and wrong-type nested fields before AI', async () => {
+  const event = {
+    article:{title:'Issuer update',summary:'Reported earnings',publishedAt:'2025-02-26T15:00:00Z',source:'Fixture',url:'https://example.com/article',linkedTickers:['AAPL'],
+      stockInsights:{AAPL:{sentiment:'positive',reasoning:'Reported earnings',unknown:'SENTINEL'},'bad key':{sentiment:'positive',reasoning:'SENTINEL'}},unknown:'SENTINEL'},
+    dates:{articlePublicationDate:'2025-02-26',analysisAnchorDate:'2025-02-26',anchorSource:'article_publication',verifiedUnderlyingEventDate:null,unknown:'SENTINEL'},
+    from:'2025-02-25',to:'2025-02-27',spyReturn:'1.00%',
+    stocks:[{ticker:'AAPL',sector:'Technology',full:'2.00%',relativeToSPY:'1.00 pp',unknown:'900%'}],missing:[],unknown:'SENTINEL'
+  };
+  const outbound=[];
+  let output='The stock rose 2.00%.';
+  const api=createMarketApi(universe,async(url,options)=>{
+    const e=JSON.parse(JSON.parse(options.body).contents[0].parts[0].text);outbound.push(e);
+    const text=e.kind==='stock-period'?JSON.stringify({analysis:'The stock rose 1.00%.',rankedNews:[{id:0,reason:'Possible relevance.'}]}):output;
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text}]}}]});
+  });
+  const post=e=>api(new Request('https://stocklens.example/api/event-analysis',{method:'POST',body:JSON.stringify(e)}),{GEMINI_API_KEY:'test-only'});
+  assert.equal((await post(event)).status,200);
+  assert.equal(JSON.stringify(outbound[0]).includes('SENTINEL'),false);
+  assert.equal(JSON.stringify(outbound[0]).includes('900%'),false);
+  assert.equal(outbound[0].article.stockInsights.AAPL.reasoning,'Reported earnings');
+  assert.equal(outbound[0].dates.verifiedUnderlyingEventDate,null);
+  assert.equal(outbound[0].stocks[0].relativeToSPY,'1.00 pp');
+  output='The stock rose 900%.';
+  assert.equal((await post(event)).status,502);
+  const malformed={...event,article:{title:{unknown:'SENTINEL'}}};
+  const count=outbound.length;
+  assert.equal((await post(malformed)).status,400);
+  assert.equal(outbound.length,count);
+  const period={kind:'stock-period',ticker:'AAPL',closes:[{day:'2025-02-24',close:100,unknown:'SENTINEL'},{day:'2025-02-25',close:101}],periodReturn:'1.00%',
+    news:[{id:0,title:'Issuer update',unknown:'SENTINEL'}],references:[{ticker:'SPY',bars:[{day:'2025-02-24',close:100,unknown:'SENTINEL'}],unknown:'SENTINEL'}],unknown:'SENTINEL'};
+  assert.equal((await post(period)).status,200);
+  assert.equal(JSON.stringify(outbound.at(-1)).includes('SENTINEL'),false);
+  assert.equal(outbound.at(-1).news[0].id,0);
+  assert.equal((await post({...period,news:[{title:'No ID'}]})).status,400);
+});
+
+test('D-06 / SWR-04: shared bounded AI guard rejects local false quantities and causal claims', async()=>{
+  const {containedAnalysis,projectAiEvidence}=await import('../website/research/news-ai.mjs');
+  const evidence=projectAiEvidence({article:{title:'Synthetic'},stocks:[{ticker:'AAPL',full:'1.00%',relativeToSPY:'0.50 pp',unknown:'900%'}],spyReturn:'0.50%'});
+  for(const wrong of ['The stock rose 900%.','This article caused the stock price rise.','The stock rose 1.00 percentage points.',''])assert.equal(containedAnalysis(wrong,evidence),false);
+  assert.equal(containedAnalysis('The stock rose 1.00%. It returned 0.50 percentage points more than SPY.',evidence),true);
+});
