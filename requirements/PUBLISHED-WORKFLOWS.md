@@ -117,7 +117,7 @@ The [RA-06 risk register](https://cloud.innoslate.com/cornell/p/659/database/ent
 
 ## System boundary sequence
 
-The [SEQ.0 boundary exchange catalogue](https://cloud.innoslate.com/cornell/p/659/database/entity/296705) describes the observations exchanged across the system boundary. StockLens calculates observed returns from closing prices and compares each covered stock with SPY over matching dates for article-based comparisons. AI availability affects the explanation. The calculated figures remain available.
+The [SEQ.2 system boundary sequence](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/296798) describes the observations exchanged across the system boundary. StockLens calculates observed returns from closing prices and compares each covered stock with SPY over matching dates for article-based comparisons. AI availability affects the explanation. The calculated figures remain available.
 
 The [shared system boundary sequence](https://cloud.innoslate.com/cornell/p/659/diagrams/sequence/296798) uses IO.01 Research Request, IO.05 AI Research Evidence Package, IO.09 AI Analysis and Ranked News, and IO.02 Research Results and Evidence. StockLens calculates observed returns before requesting the AI explanation. The ranked-news response applies to stock-period research. User-facing availability and retry notices are part of IO.02. IO.06 models maintainer-facing operational status. The realized pull-based operational status path is authenticated production Worker logs (IV-06B); push notification and independent handover remain unverified.
 
