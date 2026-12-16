@@ -218,9 +218,10 @@ test('AI-02 contains well-formed but incorrect generated output while preserving
   const call = async (analysis, reason='The article may help explain the move.', id=0) => {
     const api = createMarketApi(universe, async url => {
       assert.equal(url.hostname,'generativelanguage.googleapis.com');
+      assert.equal(url.pathname,'/v1beta/models/gemini-3.5-flash-lite:generateContent');
       return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({analysis,rankedNews:[{id,reason}]})}]}}]});
     });
-    return api(new Request('https://stocklens.example/api/event-analysis',{method:'POST', body:serialized}), {GEMINI_API_KEY:'test-only'});
+    return api(new Request('https://stocklens.example/api/event-analysis',{method:'POST', body:serialized}), {GEMINI_API_KEY:'test-only', GEMINI_MODEL:'unapproved-model'});
   };
   const wrong = await call('The stock rose 900 percent and the article caused it.');
   assert.equal(wrong.status,502);

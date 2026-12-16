@@ -1,6 +1,7 @@
 import { containedAnalysis, projectAiEvidence } from '../website/research/news-ai.mjs';
 /** The browser reaches a same-site API. The licensed provider key stays server-side. */
 const provider = 'https://api.massive.com';
+const geminiModel = 'gemini-3.5-flash-lite';
 const eastern = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'longOffset' });
 const localDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -297,8 +298,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
         return Response.json({error:'Load the observed market data before generating an interpretation.'},{status:400});
       }
       const conciseRetry = !isPeriod && new URL(request.url).searchParams.get('summary') === '1';
-      const model = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-      const res = await requestProvider(new URL('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent'),{
+      const res = await requestProvider(new URL('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(geminiModel)+':generateContent'),{
         method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),
         body:JSON.stringify({
           systemInstruction:{parts:[{text:isPeriod

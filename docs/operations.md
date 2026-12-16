@@ -11,7 +11,7 @@ node --test tests/*.test.mjs
 node scripts/run_local.mjs
 ```
 
-Visit http://127.0.0.1:8080. No third-party package installation or local data seeding is required. For real use, obtain approved Massive and Gemini access and set MASSIVE_API_KEY and GEMINI_API_KEY in the local shell environment before starting. Optionally set GEMINI_MODEL. Stop the server with Ctrl+C. For the hosted Worker, configure the same keys as server secrets, not browser fields. The public site is a separate deployment.
+Visit http://127.0.0.1:8080. No third-party package installation or local data seeding is required. For real use, obtain approved Massive and Gemini access and set MASSIVE_API_KEY and GEMINI_API_KEY in the local shell environment before starting. The Worker uses the source-pinned Gemini API model ID `gemini-3.5-flash-lite`. Changing models requires a source change, verification, and redeployment. Stop the server with Ctrl+C. For the hosted Worker, configure the same keys as server secrets, not browser fields. The public site is a separate deployment.
 
 ## Demonstration and acceptance
 
