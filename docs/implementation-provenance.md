@@ -1,6 +1,6 @@
 # Implementation provenance and retrospective reconciliation
 
-Record date: 2026-12-07. Scope: SR-05, current published UC.1 and UC.2. The team confirms that Yihan Zhou, Shuxuan Wang, Henian Li and Xinyuan Yan jointly reviewed the implementation records. This register preserves retrospective record-level dispositions, not a reconstruction of missing historical decisions.
+Record date: 2026-12-07. Scope: SR-05, current published UC.1 and UC.2. The team confirms that Yihan Zhou, Shuxuan Wang, and Henian Li jointly reviewed the implementation records. This register preserves retrospective record-level dispositions, not a reconstruction of missing historical decisions.
 
 ## Record inventory
 
@@ -10,7 +10,7 @@ A total of 24 documented AI-assisted engineering records were covered by the tea
 |---|---|
 | Existing engineering change records | 24 files (excluding TEMPLATE.md) |
 | Records inventoried in this review | 24 |
-| Human review team | Yihan Zhou, Shuxuan Wang, Henian Li, Xinyuan Yan (collective review) |
+| Human review team | Yihan Zhou, Shuxuan Wang, and Henian Li (collective review) |
 | Recorded retrospective dispositions | 24 of 24 (22 Accepted, 2 Modified, 0 Rejected); not historical generation counts |
 | Original review evidence | Team confirms collective review; per-generation dates and individual signed records not supplied. |
 | Controlled AI-02 fixture outputs | 1 accepted, 4 rejected by automated checks |
@@ -24,7 +24,7 @@ A total of 24 documented AI-assisted engineering records were covered by the tea
 
 ## Review register
 
-The four named reviewers jointly reviewed the preserved engineering records. The earlier individual allocations were retrospective indexing rather than exclusive reviewers. The group label below identifies the collective review team. The recorded dispositions apply to engineering records, not every historical generated output; original per-generation review dates are incomplete.
+The three named reviewers jointly reviewed the preserved engineering records. The earlier individual allocations were retrospective indexing rather than exclusive reviewers. The group label below identifies the collective review team. The recorded dispositions apply to engineering records, not every historical generated output; original per-generation review dates are incomplete.
 
 | ID | Existing record | Documented scope or disposition | Human review |
 |---|---|---|---|
@@ -55,7 +55,7 @@ The four named reviewers jointly reviewed the preserved engineering records. The
 
 ## Retrospective review examples
 
-Collective reviewers: Yihan Zhou, Shuxuan Wang, Henian Li and Xinyuan Yan. Retrospective register snapshot: [8654246](https://github.com/sysen5151-fall2026/StockLen/commit/8654246f729e8a6372770ee141049361912691e4). The six examples retain the recorded dispositions. Modified means a qualified disposition, not a claim that further code changes were made during review.
+Collective reviewers: Yihan Zhou, Shuxuan Wang, and Henian Li. Retrospective register snapshot: [8654246](https://github.com/sysen5151-fall2026/StockLen/commit/8654246f729e8a6372770ee141049361912691e4). The six examples retain the recorded dispositions. Modified means a qualified disposition, not a claim that further code changes were made during review.
 
 | Record | Decision | Reason and evidence |
 |---|---|---|
@@ -68,7 +68,7 @@ Collective reviewers: Yihan Zhou, Shuxuan Wang, Henian Li and Xinyuan Yan. Retro
 
 ## Collective reviewer confirmation
 
-The team confirms that all four named reviewers participated in the joint review of the implementation records. The earlier retrospective assignment of records to particular teammates does not establish separate individual signatures. Original per-generation dates, output-level counts and assumption disposition history remain incomplete.
+The team confirms that all three named reviewers participated in the joint review of the implementation records. The earlier retrospective assignment of records to particular teammates does not establish separate individual signatures. Original per-generation dates, output-level counts and assumption disposition history remain incomplete.
 
 ## Separate automated AI output evidence
 
