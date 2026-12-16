@@ -429,6 +429,7 @@ async function runLocalAi() {
   } catch (error) {
     if (sequence === analysisSequence) {
       status.textContent = error.message;
+      get('news-evidence-details').open = true;
       get('ai-button').hidden = false;
     }
   } finally {

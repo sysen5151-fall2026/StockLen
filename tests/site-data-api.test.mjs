@@ -325,6 +325,10 @@ test('D-06 / SWR-04: shared bounded AI guard rejects local false quantities and 
   const evidence=projectAiEvidence({article:{title:'Synthetic'},stocks:[{ticker:'AAPL',full:'1.00%',relativeToSPY:'0.50 pp',unknown:'900%'}],spyReturn:'0.50%'});
   for(const wrong of ['The stock rose 900%.','This article caused the stock price rise.','The stock rose 1.00 percentage points.',''])assert.equal(containedAnalysis(wrong,evidence),false);
   assert.equal(containedAnalysis('The stock rose 1.00%. It returned 0.50 percentage points more than SPY.',evidence),true);
+  const rounded = projectAiEvidence({stocks:[{ticker:'AAPL',full:'1.99%',relativeToSPY:'1.34 pp'}],spyReturn:'0.65%'});
+  assert.equal(containedAnalysis('The stock gained about 2%. It beat SPY by 1.3 percentage points.',rounded),true);
+  assert.equal(containedAnalysis('The stock gained about 3%.',rounded),false);
+  assert.equal(containedAnalysis('The stock gained 2.0 percentage points.',rounded),false);
 });
 
 test('D-07 / SYS-IN-02: history omits weekend bars and preserves Eastern session dates', async () => {

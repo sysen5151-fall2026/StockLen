@@ -60,6 +60,7 @@ for(const ticker of ['AAPL','MSFT'])await get('stock-picker').emit('change',{tar
 get('horizon').value='1';await get('rank-button').click();
 await settled(()=>get('ai-status').textContent.includes('could not be verified'));
 assert.equal(get('rank-content').hidden,false);assert.equal(get('ai-result').hidden,true);assert.equal(get('ai-button').hidden,false);
+assert.equal(get('news-evidence-details').open,true);
 const before=get('reaction-rows').textContent;assert.match(before,/3\.92%/);assert.match(before,/AAPL/);assert.match(before,/MSFT/);
 rec('IV-02A','PASS','UC.1 actual API 502: computed result state retained; invalid AI hidden; retry visible');
 mode='valid';await get('ai-button').click();await settled(()=>get('ai-interpretation').textContent.includes('Synthetic explanation'));

@@ -250,7 +250,10 @@ export function containedAnalysis(text, evidence) {
   for (const match of text.matchAll(quantities)) {
     const unit = /^(?:percentage|pp)/i.test(match[2]) ? 'points' : 'percent';
     const n = Number(match[1].replace('−','-'));
-    if (!Array.from(allowed.get(unit)).some(v => Math.abs(v - n) <= 0.011)) return false;
+    const precision = match[1].split('.')[1]?.length ?? 0;
+    const matchesEvidence = Array.from(allowed.get(unit)).some(value =>
+      Math.abs(value - n) <= 0.011 || (precision < 2 && Number(value.toFixed(precision)) === n));
+    if (!matchesEvidence) return false;
   }
   // Direct attribution of a price move to news is not supported by closing prices.
   return !/\b(?:caused|drove|triggered|led to|resulted in)\b[^.!?]{0,100}\b(?:stock|shares?|prices?|returns?|rally|selloff|rise|fall|gain|loss|move|surge|decline)\b/i.test(text);
