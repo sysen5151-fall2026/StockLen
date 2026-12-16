@@ -34,9 +34,10 @@ const rows=[];const rec=(id,status,details)=>rows.push({id,status,details});
 const days=['2025-02-24','2025-02-25','2025-02-26','2025-02-27','2025-02-28'];
 const price=(symbol,day)=>100+days.indexOf(day)*(symbol==='SPY'?1:2);
 const news={id:'fixture-news',title:'Synthetic Apple issuer update',description:'Synthetic teaching article.',article_url:'https://example.com/fixture',published_utc:'2025-02-26T15:00:00Z',publisher:{name:'Synthetic fixture'},tickers:['AAPL']};
-let mode='error';let fallbackCalls=0;
+let mode='error';let fallbackCalls=0;let summaryAttempts=0;
 const api=createMarketApi(universe,async(url,opts)=>{
  if(url.hostname==='generativelanguage.googleapis.com'){
+  if (JSON.parse(opts.body).systemInstruction.parts[0].text.includes('Give a brief qualitative research summary')) summaryAttempts++;
   const e=JSON.parse(JSON.parse(opts.body).contents[0].parts[0].text);
   const analysis=mode==='error'?'The stock rose 900% and this article caused the rise.':'Synthetic explanation. The underlying event date is unconfirmed.';
   return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:e.kind==='stock-period'?JSON.stringify({analysis,rankedNews:e.news.slice(0,1).map(x=>({id:x.id,reason:'Possible relevance.'}))}):analysis}]}}]});
@@ -64,7 +65,7 @@ assert.equal(get('news-evidence-details').open,true);
 const before=get('reaction-rows').textContent;assert.match(before,/3\.92%/);assert.match(before,/AAPL/);assert.match(before,/MSFT/);
 rec('IV-02A','PASS','UC.1 actual API 502: computed result state retained; invalid AI hidden; retry visible');
 mode='valid';await get('ai-button').click();await settled(()=>get('ai-interpretation').textContent.includes('Synthetic explanation'));
-assert.equal(get('reaction-rows').textContent,before);rec('IV-02B','PASS','UC.1 successful retry preserves price table text');
+assert.equal(summaryAttempts,1);assert.equal(get('reaction-rows').textContent,before);rec('IV-02B','PASS','UC.1 successful retry preserves price table text');
 mode='missing';await get('rank-button').click();await settled(()=>get('ai-status').textContent.includes('could not be verified'));
 assert.equal(get('ai-result').hidden,true);assert.equal(get('ai-button').hidden,false);assert.equal(get('reaction-rows').textContent,before);
 localReply='The article caused the stock price rise.';await get('ai-button').click();await settled(()=>get('ai-status').textContent.includes('could not be verified'));
