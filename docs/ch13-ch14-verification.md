@@ -1,6 +1,6 @@
 # Chapter 13–14 integration and verification record
 
-Date: 2026-12-07. Current product: Start with News and Start with Stocks, not the historical two-stock score fixture. All verification evidence retains its original scope.
+Baseline date: 2026-12-07; latest native model synchronization: 2026-12-17. Current product: Start with News and Start with Stocks, not the historical two-stock score fixture. All verification evidence retains its original scope. For the current native Test Suite verdicts, 65-requirement traceability inventory, detailed heuristic dispositions, and final matrix exports, see the [December 17 model-quality record](model-quality-2026-12-17.md) and [current traceability snapshot](traceability.md#current-native-verification-snapshot--december-17-2026).
 
 ## Decision record ADR-I05 — bounded AI output containment
 
@@ -92,3 +92,9 @@ A second controlled replay was executed against the repository handler, using a 
 ## Backend-only deployment reconciliation (December 7, 2026)
 
 The existing public StockLens site was updated to version 17 (site-source commit `8833babab71c9bec8fb71e5ad92209c17fb23eda`). The version 15 bundle was the layout and functionality baseline. The corrected repository backend incorporates D-01 bounded output containment and D-02 explicit unadjusted-history rejection. The seven embedded browser assets, stock universe and Worker routing suffix were byte-for-byte identical to version 15. No build-version route or user-facing feature was added. Bundle SHA-256: `a09535d3c53f84496ed7eca5580e2a90b4f8b392074e5e0bb5f408c02b98b5ca`. The actual candidate bundle passed the D-01 invalid/valid controls, D-02 check and all seven asset HTTP checks with no vendor calls; the repository test suite passed 16/16. Publication reported success. Browser inspection confirmed the home page and both workflow entry pages opened. No live supplier requests were made; independent end-to-end live acceptance and provider data authorization remain separate from deployment reconciliation.
+
+## December 17 — final native model verification synchronization
+
+The eight Chapter 14 VCRM requirements remain unchanged, with six case columns and 14 direct verification links. The full VVT-TS suite has 27 cases and 78 direct verification links spanning all 65 distinct requirements. Innoslate reports 17 Passed, 8 Not Run, 2 In Progress; 57 requirements have at least one Passed linked case and eight do not. The project team confirmed Passed for V-SWR-02, V-SWR-05, V-SR-05, V-IF-01, V-IF-02 and V-UX-01 on December 17; detailed individual records were not supplied. The project-owner-reported VVT-LIVE/VVT-A3 result was 5/5 for N-01 and 5/5 for N-03 with the same five participants; observed 100% exceeds the 80% criterion, but raw task sheets are unavailable and the Wilson interval is [0.5655, 1.0000]. Existing V-132 and V-134 full-case results remain In Progress, and V-124 remains Not Run. Supplier display authorization was reported by the team; evidence of full retention and onward AI use is a separate matter. Earlier pending statements in the baseline preserve the evidence available then rather than superseding the current native status.
+
+The model's December 17 Intelligence rerun was 79% overall; requirements, conduits, and I/O checks pass 100%, with remaining findings retained and explained in [the quality record](model-quality-2026-12-17.md). No new product execution or supplier measurement is claimed by this documentation synchronization.

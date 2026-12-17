@@ -1,6 +1,6 @@
 # Consolidated implementation traceability — StockLens
 
-Current product: UC.1 Start with News and UC.2 Start with Stocks. The single table below connects needs, stakeholder and lower-level requirements, logical functions/assets, current implementation and verification evidence. It includes all 25 system specification entries, 18 P.2 entries, 14 other leaf entries and the eight stakeholder requirements, plus the retained original numbered baseline and two separately identified native interface records. Earlier scoring behavior is not a current acceptance criterion. A mapping is not a native satisfaction relationship or a passing test.
+Current product: UC.1 Start with News and UC.2 Start with Stocks. The single table below connects needs, stakeholder and lower-level requirements, logical functions/assets, current implementation and verification evidence. It includes all 25 system specification entries, 18 P.2 entries, 14 other leaf entries and the eight stakeholder requirements, plus the retained original numbered baseline and two separately identified native interface records. Earlier scoring behavior is not a current acceptance criterion. A mapping is not a native satisfaction relationship or a passing test. **Current native model snapshot: December 17, 2026.** The dated evidence cells below retain their original scope; see the current native TVM inventory and [final model quality record](model-quality-2026-12-17.md) for current links and case status.
 
 Model sources: [workflow allocations](../requirements/PUBLISHED-WORKFLOWS.md), [system specification](https://cloud.innoslate.com/cornell/p/659/documents/290903), [P.2 specification](https://cloud.innoslate.com/cornell/p/659/documents/290931), [other leaf requirements](https://cloud.innoslate.com/cornell/p/659/documents/290950), [VCRM](https://cloud.innoslate.com/cornell/p/659/database/entity/327903).
 
@@ -117,7 +117,7 @@ The verification column uses short names for these exact test cases (all in the 
 - Inventory represented: 8/8 stakeholder requirements, 25/25 system specification entries, 18/18 P.2 component requirements and 14/14 other leaf requirements. These are 65 entries, with 16 earlier numbered obligations and two separately identified interface records additionally listed. They are not 83 independent new requirements.
 - The current test files are [site-data-api.test.mjs](../tests/site-data-api.test.mjs) and [product-package.test.mjs](../tests/product-package.test.mjs). The initial current product run was 13/13, subsequent run 15/15, and subsequent run 16/16 after D-02; latest 19/19 after D-05/D-06/D-07.
 - Historical named Python checks are in [the pinned test file](https://github.com/sysen5151-fall2026/StockLen/blob/96f4f866bbcb7ad495b3b5735189f60f7ef5d74d/tests/test_functional_requirements.py). Historical results do not prove current live behavior.
-- An open item indicates a test or inspection still needed, not a pass. VCRM covers eight selected requirements and six Test Cases; this document does not assert full native verified-by coverage or independent stakeholder acceptance.
+- An open item indicates a test or inspection still needed, not a pass. The VCRM covers eight selected requirements and six Test Cases with 14 direct verification links. The full Test Suite's native December 17 TVM export separately confirms 65/65 distinct requirements with 78 direct verification links and 27 cases, 17 Passed, 8 Not Run, 2 In Progress. Of the 65 requirements, 57 have at least one linked Passed case. This structural coverage does not establish complete verified conformance or all independent acceptance.
 - Module names identify current responsibilities; P.0–P.5 are logical assets, not necessarily separate deployment packages. See [published workflow specification](../requirements/PUBLISHED-WORKFLOWS.md) and [integration and verification record](ch13-ch14-verification.md).
 
 ## Decision record ADR-I06 — repository scope
@@ -125,7 +125,7 @@ The verification column uses short names for these exact test cases (all in the 
 The current public build already excluded the earlier scoring pages. The old source and test fixtures are removed from the current product branch and preserved at the fixed commit above for course reproducibility. Current product checks run against current source. Historical checks run separately against the pinned commit and report their scope. Model entities affected: F.0–F.5, P.0–P.5, UC.1/2 and older fixture views. No requirement threshold or historical verdict is changed.
 
 
-## Supplementary native verification and current test evidence
+## Earlier supplementary native verification and scoped test evidence
 
 December 7: the current source and tests were executed locally from isolated copies. All 15 Node tests passed, including two new cases in [the fixed test commit](https://github.com/sysen5151-fall2026/StockLen/commit/f9b9a6f38914ea673716a0ea6c84b9a211a8d1a6). The matched-SPY test covered 60 deterministic reference cases (1, 3, 5 sessions), max absolute relative-return error 1.942890293094024e-16, against tolerance 1e-12. The missing-window test checked missing stock, missing SPY, incomplete window and unsupported window.
 
@@ -137,7 +137,7 @@ December 7: the current source and tests were executed locally from isolated cop
 | [V-133](https://cloud.innoslate.com/cornell/p/659/database/entity/267737) | SYS-IF-03, SYS-IN-03, SYS-OUT-03, CR-03, CR-06, CR-09 | Mocked news query, provenance, pagination, no live compliance verdict |
 | [V-111](https://cloud.innoslate.com/cornell/p/659/database/entity/267725) | SYS-F-01, SYS-IN-01, DR-01, DR-02, P1-IN-01 | Controlled input scope and date validation; historical verdict unchanged |
 
-22 new native links were saved. No new requirement or Test Case was created. The original VVT-1 eight selected requirements remain unchanged. Live service conformance, approved complete outbound field schema, and independent human acceptance are not established by these results.
+At that earlier stage, 22 new native links were saved without creating a requirement or Test Case. This historical update is superseded for native coverage by the December 17 snapshot below; its original test evidence retains its scope. The original VVT-1 eight selected requirements remain unchanged.
 
 ## Current module reverse coverage
 
@@ -157,3 +157,41 @@ Current contract and precise divergence records: [interface contract](current-ap
 
 - [Live interface evidence](ch13-live-interface-verification.md): IO.06 / SYS-IF-05 / SR-06 verified via authenticated Worker logs; user-facing HTTP 429 and recovery remain IO.02. No separate push alert or independent handover claim.
 - D-07 / SYS-IN-02, SWR-01, CR-02, F.2.2/P.2.2, IO.07: weekend observations are omitted after Eastern-date conversion, never relabeled. The grouped event-window path already skipped weekends. Regression 19/19 and packaged Worker control passed. Site deployment 19 (source 80f59b7) was verified using AAPL Dec 1–7: four displayed weekday bars (Dec 1–4), no weekend bars. Upstream raw timestamp evidence was not captured; full exchange-holiday calendar and source-data audit remain separate.
+
+## Current native verification snapshot — December 17, 2026
+
+Source: the regenerated [native Test Suite](https://cloud.innoslate.com/cornell/p/659/test-center/327905) TVM spreadsheet, with 78 data rows, 65 distinct requirements (number and name) and 27 distinct test cases. The native [RVTM](https://cloud.innoslate.com/cornell/p/659/matrices/traceability/exported/entity/333194) has the numbered system requirements as its separate scope: 26 connected rows, 35 verification links. [Stakeholder needs trace](https://cloud.innoslate.com/cornell/p/659/matrices/traceability/exported/entity/333193), [F.0 satisfaction](https://cloud.innoslate.com/cornell/p/659/matrices/traceability/exported/entity/333195), [P.2 satisfaction](https://cloud.innoslate.com/cornell/p/659/matrices/traceability/exported/entity/292369) and [VCRM](https://cloud.innoslate.com/cornell/p/659/matrices/traceability/exported/entity/327903) were likewise freshly exported. The six test cases added on December 17, V-SWR-02, V-SWR-05, V-SR-05, V-IF-01, V-IF-02, and V-UX-01, verify 19 requirement records; their actual result records state team-confirmed Passed on December 17. Individual execution evidence was not attached to those six status updates.
+
+| Test Case | Native status | Directly verified requirement numbers |
+|---|---|---|
+| VVT-LIVE | Passed | SR-01, SR-03 |
+| V-111 | Passed | 1.1.1, SYS-F-01, DR-01, DR-02, P1-IN-01 |
+| V-112 | Not Run | 1.1.2 |
+| V-113 | Not Run | 1.1.3 |
+| V-114 | Not Run | 1.1.4 |
+| V-115 | Not Run | 1.1.5 |
+| V-121 | Passed | 1.2.1, SYS-F-05, DR-05, DR-09 |
+| V-122 | Not Run | 1.2.2 |
+| V-123 | Not Run | 1.2.3 |
+| V-124 | Not Run | SR-08, 1.2.4, SWR-03, CR-12, DR-07 |
+| V-125 | Passed | 1.2.5 |
+| V-131 | Not Run | 1.3.1 |
+| V-132 | In Progress | 1.3.2 |
+| V-133 | Passed | 1.3.3, 1.2.3, 1.1.3, SWR-01, SYS-F-02, CR-03, CR-06, CR-09, DR-03 |
+| V-134 | In Progress | 1.3.4 |
+| V-135 | Passed | SR-06, 1.3.5 |
+| V-141 | Passed | 1.4.1 |
+| V-IF-01 | Passed | CR-01, CR-13, CR-15, P1-IN-02, P1-OUT-01, P1-IF-01 |
+| V-IF-02 | Passed | CR-07, CR-10, CR-14, CR-16 |
+| V-SR-05 | Passed | SR-05 |
+| V-SWR-02 | Passed | SR-07, SWR-02, CR-11 |
+| V-SWR-05 | Passed | SWR-05, CR-04, CR-17 |
+| V-UX-01 | Passed | SR-04, DR-10 |
+| VVT-A1 | Passed | SR-01, SYS-F-03, DR-04, DR-06 |
+| VVT-A2 | Passed | 1.3.2, 1.2.2, 1.1.2, SWR-01, SYS-F-02, CR-02, CR-05, CR-08, DR-03 |
+| VVT-A3 | Passed | SR-01, SR-03 |
+| VVT-AI-02 | Passed | SR-02, 1.3.4, SWR-04, SYS-F-04, SYS-F-05, DR-08 |
+
+The full native TVM records 17 Passed, 8 Not Run, and 2 In Progress. Eight requirements have no linked Passed case: 1.1.4, 1.1.5, 1.3.1, SR-08, 1.2.4, SWR-03, CR-12, DR-07. Read the native case-specific scope and evidence; an existing Passed status does not make every linked requirement independently verified. V-135 has a current native Passed status and older planned narrative, so its detailed independent handover remains separately qualified. The N-01 and N-03 operating-product validation was team-reported as 5/5 for each need; individual records were not provided. Massive display authorization is team-reported; retention and onward AI-use permissions remain separate (see [service use](service-use.md)). Older evidence statements above are retained as historical test scopes, not a denial of the latest native links.
+
+The [model quality record](model-quality-2026-12-17.md) reports the rerun Intelligence scores and explains the remaining heuristic findings without changing the check configuration or manufacturing connections.
