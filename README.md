@@ -30,6 +30,7 @@ The published build (Site version 23) was verified on December 17, 2026 against 
 - [Published request-context verification](docs/request-context-verification-2026-12-17.md)
 - [Current workflow specification](requirements/PUBLISHED-WORKFLOWS.md)
 - [Consolidated implementation trace](docs/traceability.md)
+- [Configuration management and controlled change process](docs/configuration-management.md)
 - [Integration and verification record](docs/ch13-ch14-verification.md)
 - [Innoslate model](https://cloud.innoslate.com/cornell/p/659/dashboard)
 - [Native VCRM](https://cloud.innoslate.com/cornell/p/659/database/entity/327903)
