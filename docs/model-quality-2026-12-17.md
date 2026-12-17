@@ -43,7 +43,7 @@ The flagged common-conduit groups include X.01–X.04, P.1, P.2/P.2.2, P.3/P.3.2
 
 ## Native matrices, traceability and verification evidence
 
-Six XLSX reports were regenerated directly using Innoslate's report controls on December 17. They are unchanged native exports.
+Six XLSX reports were regenerated directly using Innoslate's report controls earlier on December 17. They are unchanged native exports. The current verdicts below reflect the subsequent controlled and production retests; the exported relationship inventory is unchanged.
 
 | Native artifact | Scope | Export-checked result |
 |---|---|---|
@@ -54,35 +54,37 @@ Six XLSX reports were regenerated directly using Innoslate's report controls on 
 | VCRM-01 (327903) | Chapter 14 selected requirement set | 8 requirement rows, 6 case columns, 14 native verification links |
 | VVT-TS (327905) | Full Test Verification Matrix | 65 unique requirements (number + name), 78 requirement-to-case links, 27 distinct Test Cases |
 
-The numbered system requirements document has its own scope; the consolidated 65-requirement inventory is not the sum of the overlapping matrix views. VVT-TS contains all six new cases. The exported status totals are 17 Passed, 8 Not Run and 2 In Progress; 57 of 65 requirements have at least one linked Passed case, and 8 have only Not Run links. Coverage of all 65 is a traceability result, not universal verified conformance. No unexecuted test was marked Passed to improve coverage.
+The numbered system requirements document has its own scope; the consolidated inventory is not the sum of overlapping matrix views. The earlier December 17 exported TVM recorded 17 Passed, 8 Not Run and 2 In Progress. Those unchanged XLSX files establish the relationship inventory and point-in-time verdicts; the current table below combines that inventory with the recorded later retest verdicts rather than presenting a regenerated native export.
 
-The eight requirements with no linked Passed case in the full TVM are 1.1.4 (V-114), 1.1.5 (V-115), 1.3.1 (V-131), SR-08, 1.2.4, SWR-03, CR-12 and DR-07 (the latter five via V-124). V-132 and V-134 retain In Progress for their full cases; their scoped regression and other linked Passed results are separate. V-135 has a native Passed status but retains planned wording in its title/description; its detailed independent handover result has not been separately inspected in this synchronization. Preserve the existing native status and the distinction from inspected evidence.
+The latest native verdicts after the December 17 controlled and production retests are **23 Passed, 4 In Progress, 0 Not Run, 0 Failed**. All 65 distinct requirements retain native test relationships (78 links across 27 cases); 57 have at least one linked Passed case. Eight currently have no linked Passed case: SR-08, 1.2.4, SWR-03, CR-12, DR-07 (V-124), and SR-07, SWR-02, CR-11 (V-SWR-02). V-122 and V-123 also remain In Progress for permitted provider access; 1.2.2 and 1.2.3 have other linked Passed cases. Coverage is not universal conformance.
 
-The six added cases V-SWR-02, V-SWR-05, V-SR-05, V-IF-01, V-IF-02 and V-UX-01 have explicitly team-confirmed Passed results dated 2026-12-17. Detailed underlying records were not attached to the individual updates. The team-reported Massive display authorization is recorded in service-use.md; documentary scope for retention and onward AI use remains separate. Participant validation of N-01 and N-03 was team-reported as 5/5 each, with the same five participants; individual run records were not supplied. This does not establish all supplier, handover, and live interface acceptance.
+The four In Progress cases are V-122 (market permitted access), V-123 (news permitted access), V-124 (approved AI evidence use) and V-SWR-02 (provider conditions). Technical checks were exercised, but exact supplier agreement scope, retention and onward AI processing permissions are not independently established. V-132 and V-134 passed their original technical criteria; provider permissions are separate. V-135 retains the native Passed verdict and team-reported maintainer sign-off, not an independently inspected handover record.
+
+The six added cases were initially recorded as team-confirmed Passed. Subsequent [16-case retest](verification-retest-2026-12-17.md) and [December 17 production retest](request-context-verification-2026-12-17.md#production-deployment-and-live-verification--2026-12-17-supersedes-the-initial-disposition) provide the current dispositions. Participant validation of N-01 and N-03 was team-reported as 5/5 each with the same five participants; raw individual task records were not supplied. This is not independently established stakeholder acceptance.
 
 | Test Case | Native status | Directly verified requirement numbers |
 |---|---|---|
 | VVT-LIVE | Passed | SR-01, SR-03 |
 | V-111 | Passed | 1.1.1, SYS-F-01, DR-01, DR-02, P1-IN-01 |
-| V-112 | Not Run | 1.1.2 |
-| V-113 | Not Run | 1.1.3 |
-| V-114 | Not Run | 1.1.4 |
-| V-115 | Not Run | 1.1.5 |
+| V-112 | Passed | 1.1.2 |
+| V-113 | Passed | 1.1.3 |
+| V-114 | Passed | 1.1.4 |
+| V-115 | Passed | 1.1.5 |
 | V-121 | Passed | 1.2.1, SYS-F-05, DR-05, DR-09 |
-| V-122 | Not Run | 1.2.2 |
-| V-123 | Not Run | 1.2.3 |
-| V-124 | Not Run | SR-08, 1.2.4, SWR-03, CR-12, DR-07 |
+| V-122 | In Progress | 1.2.2 |
+| V-123 | In Progress | 1.2.3 |
+| V-124 | In Progress | SR-08, 1.2.4, SWR-03, CR-12, DR-07 |
 | V-125 | Passed | 1.2.5 |
-| V-131 | Not Run | 1.3.1 |
-| V-132 | In Progress | 1.3.2 |
+| V-131 | Passed | 1.3.1 |
+| V-132 | Passed | 1.3.2 |
 | V-133 | Passed | 1.3.3, 1.2.3, 1.1.3, SWR-01, SYS-F-02, CR-03, CR-06, CR-09, DR-03 |
-| V-134 | In Progress | 1.3.4 |
+| V-134 | Passed | 1.3.4 |
 | V-135 | Passed | SR-06, 1.3.5 |
 | V-141 | Passed | 1.4.1 |
 | V-IF-01 | Passed | CR-01, CR-13, CR-15, P1-IN-02, P1-OUT-01, P1-IF-01 |
 | V-IF-02 | Passed | CR-07, CR-10, CR-14, CR-16 |
 | V-SR-05 | Passed | SR-05 |
-| V-SWR-02 | Passed | SR-07, SWR-02, CR-11 |
+| V-SWR-02 | In Progress | SR-07, SWR-02, CR-11 |
 | V-SWR-05 | Passed | SWR-05, CR-04, CR-17 |
 | V-UX-01 | Passed | SR-04, DR-10 |
 | VVT-A1 | Passed | SR-01, SYS-F-03, DR-04, DR-06 |
@@ -92,4 +94,4 @@ The six added cases V-SWR-02, V-SWR-05, V-SR-05, V-IF-01, V-IF-02 and V-UX-01 ha
 
 ## Evidence boundaries
 
-The native exports establish model structure, links and recorded case verdicts at the capture time. They do not establish that a test was independently rerun, validate unpublished logs, or replace the pre-existing detailed interface, controlled regression and participant records. No product functionality, provider configuration, test verdict or Intelligence setting was changed in the final synchronization.
+The native exports establish model structure, links and point-in-time case verdicts. The current status table combines the exported relationship inventory with the recorded later retests; no new product test or native export is claimed by the documentation synchronization. They do not establish that a test was independently rerun, validate unpublished logs, or replace the pre-existing detailed interface, controlled regression and participant records. No product functionality, provider configuration, test verdict or Intelligence setting was changed in the final synchronization.

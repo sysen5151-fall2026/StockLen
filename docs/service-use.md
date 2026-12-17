@@ -68,3 +68,8 @@ The backend now selects the exact API model identifier `gemini-3.5-flash-lite` i
 | Gemini handling | The published unpaid-service terms permit Google to use submitted content and generated responses for service improvement, and permit human review, subject to their stated exceptions. The team has reported use of the unpaid tier. | Verify the applicable account tier and regional terms from the account record. Obtain authorization covering the actual payload and receiving service before recording full supplier acceptance. |
 
 Primary sources reviewed: [Massive Individual Terms](https://massive.com/legal/individuals-terms-of-service), [Massive Market Data Terms](https://massive.com/legal/market-data-terms-of-service), [Massive redistribution guidance](https://massive.com/knowledge-base/article/how-can-i-redistribute-massives-market-data), and [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms).
+
+
+## Current deployment evidence — December 17, 2026
+
+The published Site version 23 was verified against product commit `095257fd3738811fb2ae79f02a5c65c20e9830d4`; the API requests the source-pinned model `gemini-3.5-flash-lite`. Both live workflows were exercised; rate limiting and a rejected/unavailable AI response were observed alongside successful results. The [latest production verification](request-context-verification-2026-12-17.md) establishes request/configuration identity and technical connectivity in the documented scope, not permission to retain, redistribute or transmit third-party evidence. V-122, V-123, V-124 and V-SWR-02 remain In Progress. The account and license evidence described above is unchanged.

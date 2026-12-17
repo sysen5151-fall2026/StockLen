@@ -1,6 +1,8 @@
 # StockLens — 16-case verification retest (2026-12-17)
 Scope: Team 29, Innoslate project 659 / Test Suite VVT-TS (327905). Current GitHub source retrieved at commit 00fbd5a1cd9aa11fa784d65cdc222a9bfc48eafb; Node v24.24.0. Original native acceptance criteria were inspected before disposition. This record does not change the original criteria or product source, or claim a new independent stakeholder-participant study. The live observations came from a browser exercise of the published product, not an independent inspection of vendor contracts.
 
+> This record retains the actual pre-context-increment test outcomes at its stated source revision. For the latest native verdicts, V-115, V-IF-01 and V-SWR-05 subsequently passed in the [December 17 production retest](request-context-verification-2026-12-17.md#production-deployment-and-live-verification--2026-12-17-supersedes-the-initial-disposition). V-122, V-123, V-124 and V-SWR-02 remain In Progress. See [current full-suite status](model-quality-2026-12-17.md).
+
 ## Executed checks
 
 - `node --test tests/*.test.mjs`: 19 tests passed, zero failures, skips or cancellations. Names include news date/filter/source/pagination, 1/2/99/100 selected symbols, evidence joins, stock-period date/range checks, market cache & cooldown, AI-02, DR-04/06, D-02, D-05, D-06, D-07. 60 independent matched-return reference cases, maximum absolute error 1.942890293094024e-16.

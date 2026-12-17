@@ -13,6 +13,7 @@
 - [2026-12-07-interface-closure](../prompt-log/2026-12-07-interface-closure.md)
 - [2026-12-07-repository-separation](../prompt-log/2026-12-07-repository-separation.md)
 - [2026-12-07-weekend-date-reconciliation](../prompt-log/2026-12-07-weekend-date-reconciliation.md)
+- [2026-12-17-request-context](../prompt-log/2026-12-17-request-context.md)
 - [beginner-market-explanations](../prompt-log/beginner-market-explanations.md)
 - [event-and-stock-research](../prompt-log/event-and-stock-research.md)
 - [expanded-universe](../prompt-log/expanded-universe.md)

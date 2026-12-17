@@ -20,9 +20,14 @@ node --test tests/*.test.mjs
 node scripts/run_local.mjs
 ```
 
-Open http://127.0.0.1:8080. For live data and AI, supply MASSIVE_API_KEY and GEMINI_API_KEY as environment variables before starting the local server. GEMINI_MODEL is optional. Without keys, the product shows the relevant service limitation. Never commit keys.
+Open http://127.0.0.1:8080. For live data and AI, supply MASSIVE_API_KEY and GEMINI_API_KEY as environment variables before starting the local server. The Gemini API model is fixed in source to `gemini-3.5-flash-lite`; `GEMINI_MODEL` does not override it. Changing the model requires a source revision, verification and redeployment. Without keys, the product shows the relevant service limitation. Never commit keys.
+
+The published build (Site version 23) was verified on December 17, 2026 against product commit `095257fd3738811fb2ae79f02a5c65c20e9830d4` using `/api/build-version`. The current product regression suite passed 24/24 checks, with 40/40 controlled interleaved calls and 8/8 UI/API harness checks. Both live workflows were exercised; provider failures and rate limits are recorded separately. The native Test Suite has 27 cases: 23 Passed, 4 In Progress, no Not Run or Failed cases. All 65 requirements have native verification links; supplier and independent stakeholder acceptance are distinct.
 
 - [Handover and operations](docs/operations.md)
+- [Current API and research context contract](docs/current-api-contract.md)
+- [Final model quality and verification status](docs/model-quality-2026-12-17.md)
+- [Published request-context verification](docs/request-context-verification-2026-12-17.md)
 - [Current workflow specification](requirements/PUBLISHED-WORKFLOWS.md)
 - [Consolidated implementation trace](docs/traceability.md)
 - [Integration and verification record](docs/ch13-ch14-verification.md)
