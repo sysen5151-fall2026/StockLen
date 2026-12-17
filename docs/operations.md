@@ -41,3 +41,28 @@ Run `node scripts/run_fixture_demo.mjs` and open http://127.0.0.1:8081. No keys 
 ## Production maintainer status (IO.06)
 
 Use the owner or authorized maintainer account in the hosting management interface, select StockLens and inspect production Worker invocation logs. Filter to the affected API route and time window. Read timestamp, HTTP status and wall duration in milliseconds; do not export raw headers or request content. On 429, wait for the user-visible cooldown before retrying; verify that the next invocation returns 200 and results appear. On missing credentials or 502, inspect configuration and the relevant service status; retain calculated results and avoid repeated calls. The [December 7 live verification](ch13-live-interface-verification.md) demonstrates this pull-based status path, including a real 429 followed by successful recovery. Automated push notification and receiving-maintainer handover are not signed off.
+
+## Final handover and independent acceptance
+
+The release owner records the source revision, hosted deployment version, receiving maintainer, and test date before handover. The receiver uses their own authorized accounts. Transfer access through the organization and providers' account controls. Keep credentials out of the repository, screenshots, and handover records.
+
+| Receiver check | Evidence to retain | Current evidence boundary |
+|---|---|---|
+| Build, operate, and stop | Record runtime versions, build and test commands, local startup, successful page load, shutdown, and any help needed. | Automated clean-runner and local verification exist. Independent receiving-maintainer sign-off remains open. |
+| Try both published workflows | Record one dated news event with matched stock/SPY results and one stocks-period request with an inline article analysis. Exercise the unavailable-AI or provider-cooldown path. | Innoslate [V-121](https://cloud.innoslate.com/cornell/p/659/database/entity/267730) and [V-141](https://cloud.innoslate.com/cornell/p/659/database/entity/267740) passed within their case scope. |
+| Check provider and maintainer interfaces | Record route, timestamp, outcome and recovery. Confirm the maintainer can locate the relevant request in the authorized console. | [Production evidence](ch13-live-interface-verification.md) shows the market, news and Gemini routes and owner-console recovery. Full provider scope and independent maintenance acceptance remain open. |
+| Confirm service entitlements and disposition | Record the access arrangement, intended audience, permitted retention and display, support owner and approved data-disposal action. | See the [service-use record](service-use.md). Keep supplier approval separate from technical connectivity. |
+| Complete handover | The receiver records pass, fail or blocked for each activity and signs with date, role, revision, and any assistance or residual risks. | No independent sign-off is recorded here. |
+
+### Independent stakeholder MOE session
+
+Use the stakeholder proxy and success threshold in the verification plan for N-01 and N-03. Give each independent participant the same instructions and allow them to work without coaching. Record anonymized participant ID, date, deployment, assigned task, outcome, and assistance. Only share results at the level authorized by the participant.
+
+- N-01: show observed stock returns and explain the signed stock–SPY difference using the same market dates.
+- N-03: identify the article source, publication date, market observation dates, and whether the underlying event date was confirmed.
+
+Record each outcome separately. Calculate the unassisted success proportion for each need using the actual participant count. Compare each to the 80% threshold and report the numerator, denominator, and observed residual gaps. If the cohort or evidence is missing, keep the result open. Owner and automated checks are recorded separately.
+
+### Model handoff references
+
+Open [F.0 IDEF0](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0/264782), [F.2 IDEF0](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0/269035), and [F.4 IDEF0](https://cloud.innoslate.com/cornell/p/659/diagrams/idef0/269037). The corresponding native function descriptions carry the numbered UC.1 and UC.2 exchanges, acquisition detail, and AI boundary detail. The optional UC.2 article market request and response are traced at the IDEF0 boundary. Their explicit display as separate sequence messages remains a review item. Open the [VVT requirements document](https://cloud.innoslate.com/cornell/p/659/documents/327948), [VCRM](https://cloud.innoslate.com/cornell/p/659/database/entity/327903), and [test suite](https://cloud.innoslate.com/cornell/p/659/test-center/327905) for retained verification evidence.
