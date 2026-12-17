@@ -14,9 +14,11 @@ def main(source, target):
     provider = (ROOT / "server" / "market-api.mjs").read_text(encoding="utf-8")
     shared = (ROOT / "website" / "research" / "news-ai.mjs").read_text(encoding="utf-8")
     provider = provider.replace("import { containedAnalysis, projectAiEvidence } from '../website/research/news-ai.mjs';\n", "", 1)
+    context = (ROOT / "website" / "research" / "request-context.mjs").read_text(encoding="utf-8")
+    provider = provider.replace("import { RESEARCH_POLICY, configurationIdFor, readResearchContext, bindResearchResponse } from '../website/research/request-context.mjs';\n", "", 1)
     universe = (ROOT / "website" / "research" / "universe.mjs").read_text(encoding="utf-8")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(shared + "\n" + provider + "\n" + universe + "\nconst buildCommit = " + json.dumps(os.environ.get("STOCKLENS_BUILD_COMMIT", "local-unpinned")) + ";\nconst assets = " + json.dumps(assets) + """
+    target.write_text(context + "\n" + shared + "\n" + provider + "\n" + universe + "\nconst buildCommit = " + json.dumps(os.environ.get("STOCKLENS_BUILD_COMMIT", "local-unpinned")) + ";\nconst assets = " + json.dumps(assets) + """
 const api = createMarketApi(universe);
 export default {
   async fetch(request, env) {
@@ -38,4 +40,5 @@ export default {
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]), Path(sys.argv[2]))
+
 

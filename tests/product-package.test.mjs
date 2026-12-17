@@ -13,7 +13,7 @@ test('Pages package contains only the StockLens product and connects its researc
   }
   assert.deepEqual(readdirSync('.site/research').sort(), [
     'dashboard.css', 'event-dashboard.mjs', 'event-ranking.mjs',
-    'market-csv.mjs', 'news-ai.mjs', 'universe.mjs',
+    'market-csv.mjs', 'news-ai.mjs', 'request-context.mjs', 'universe.mjs',
   ]);
   assert.doesNotMatch(html, /(?:compare|evidence|research-lab|skeleton)\.html|type="file"/);
 });
@@ -27,4 +27,5 @@ test('the GitHub Pages entry hands off to the running site without redirecting o
   }
   assert.deepEqual(redirects, ['https://stocklens-event-stock-research.shuxuanwang-624.chatgpt.site/']);
 });
+
 

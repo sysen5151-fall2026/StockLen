@@ -1,6 +1,7 @@
 import { universe } from './universe.mjs';
 import { hydrateSessions, rankReaction } from './event-ranking.mjs';
 import { compareNewsEvidence, explainAvailableEvidence, containedAnalysis, projectAiEvidence } from './news-ai.mjs';
+import { RESEARCH_POLICY, newResearchContext, researchHeaders, verifyResearchResponse, sameResearchContext, stampResearchResult } from './request-context.mjs';
 
 const get = id => document.getElementById(id);
 const form = get('news-search');
@@ -22,6 +23,7 @@ let selectedArticle = null;
 let newsLoading = false;
 let emptyBatches = 0;
 let search = null;
+let searchContext = null;
 let cursor = null;
 const selection = new Set(['AAPL', 'MSFT', 'NVDA']);
 let analysisSequence = 0;
@@ -42,6 +44,7 @@ function clearRanking() {
   get('stock-details').hidden = true;
   status.textContent = 'Run the ranking for the current inputs.';
   currentRanking = null;
+  for (const id of ['rank-content','reaction-rows','inline-market-comparison','stock-details','ai-result','ai-interpretation','news-analysis-content']) stampResearchResult(get(id), null);
   get('ai-button').hidden = true;
   analysisSequence += 1;
   get('ai-result').hidden = true;
@@ -71,6 +74,7 @@ function renderNewsAnalysis() {
     message.textContent = 'Select an article to see its company references and available sentiment.';
     return;
   }
+  stampResearchResult(content, currentRanking?.requestContext);
   const rows = compareNewsEvidence(source, studyArticleTicker ? [studyArticleTicker] : selection, currentRanking);
   const count = rows.filter(row => row.insight).length;
   message.textContent = count
@@ -96,8 +100,14 @@ function renderNewsAnalysis() {
   }));
 }
 
-async function queryApi(path, params) {
-  const response = await fetch(path + '?' + new URLSearchParams(params));
+async function fetchResearch(path, options, context) {
+  const response = await fetch(path, {...options, headers:{...options?.headers, ...researchHeaders(context)}});
+  verifyResearchResponse(response, context);
+  return response;
+}
+
+async function queryApi(path, params, context) {
+  const response = await fetchResearch(path + '?' + new URLSearchParams(params), {}, context);
   if (!response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('The historical data service is unavailable on this deployment.');
   }
@@ -107,7 +117,7 @@ async function queryApi(path, params) {
     error.status = response.status;
     throw error;
   }
-  return data;
+  return {...data, requestContext:context};
 }
 
 function showSource() {
@@ -166,6 +176,10 @@ async function loadNews(append = false) {
       ticker: get('news-ticker').value,
       keyword: get('news-keyword').value.trim(),
     };
+    searchContext = newResearchContext(universe, {analysisDate:search.date, workflow:'news-search',
+      symbols:search.ticker ? [search.ticker] : [], from:search.from, to:search.date});
+    stampResearchResult(get('news-results'), null);
+    stampResearchResult(list, null);
     articles = [];
     selectedArticle = null;
     cursor = null;
@@ -179,8 +193,11 @@ async function loadNews(append = false) {
   if (!append) newsStatus.textContent = 'Searching market news…';
   try {
     const page = append ? cursor : null;
-    const response = await queryApi('/api/news', { ...search, ...(page && { cursor: page }) });
+    const context = searchContext;
+    const response = await queryApi('/api/news', { ...search, ...(page && { cursor: page }) }, context);
     if (sequence !== newsSequence) return;
+    stampResearchResult(get('news-results'), response.requestContext);
+    stampResearchResult(list, response.requestContext);
     const seen = new Set(articles.map(item => item.id));
     const previousCount = articles.length;
     for (const item of response.articles) {
@@ -260,6 +277,7 @@ renderStocks();
 function showDetail(stock, result) {
   const history = market.get(stock.ticker).prices;
   get('stock-details').hidden = false;
+  stampResearchResult(get('stock-details'), result.requestContext);
   get('stock-title').textContent = `${stock.ticker} · ${stock.name}`;
   get('stock-summary').textContent = `${result.before}: ${price.format(history.get(result.before))}. ${result.after}: ${price.format(history.get(result.after))}. Closing volume: ${stock.volume?.toLocaleString('en-US') ?? 'unavailable'}.`;
   const canvas = get('event-chart');
@@ -303,12 +321,14 @@ get('rank-button').addEventListener('click', async () => {
     const userAnchor = get('event-date').value;
     const eventDate = userAnchor || source.date;
     if (eventDate > source.date) throw new Error('The analysis anchor date must be on or before the selected article date.');
+    const context = newResearchContext(universe, {analysisDate:eventDate, workflow:'event',
+      symbols:group.map(stock=>stock.ticker), horizon, articleId:source.id});
     const response = await queryApi('/api/market-window', {
-      date: eventDate, symbols: group.map(stock => stock.ticker).join(','), horizon, context:'1',
-    });
+      date: context.analysisDate, symbols: context.symbols.join(','), horizon:context.horizon, context:'1',
+    }, context);
     if (sequence !== rankingSequence) return;
     market = hydrateSessions(response.sessions);
-    const result = rankReaction(group, market, eventDate, horizon);
+    const result = rankReaction(group, market, eventDate, horizon, response.requestContext);
     if (!result.covered.length) throw new Error('No stock has prices for both window endpoints.');
     status.textContent = studyArticleTicker ? `Closing prices from ${result.before} to ${result.after}` : `Anchor date ${eventDate} · ${result.covered.length} of ${group.length} selected stocks ranked · ${result.before} to ${result.after} · SPY ${percent(result.benchmarkReturn)}`;
     const most = result.covered[0];
@@ -333,6 +353,7 @@ get('rank-button').addEventListener('click', async () => {
           `${points(Math.abs(most.relative))} ${most.relative > 0 ? 'above' : 'below'} SPY`],
       ].map(([label, value]) => {
         const cell = element('div');
+        stampResearchResult(cell, result.requestContext);
         cell.className = 'score-card';
         cell.append(element('dt', label), element('dd', value));
         return cell;
@@ -345,6 +366,7 @@ get('rank-button').addEventListener('click', async () => {
         button.type = 'button';
         button.addEventListener('click', () => showDetail(stock, result));
         const row = element('tr');
+        stampResearchResult(row, result.requestContext);
         const history = market.get(stock.ticker).prices;
         const base = history.get(result.before);
         const pre = movement(leadPrices.get(stock.ticker)?.prices.get(response.lead?.day), base);
@@ -359,6 +381,7 @@ get('rank-button').addEventListener('click', async () => {
       get('missing-data').hidden = !result.missing.length;
       get('missing-stocks').textContent = result.missing.map(stock => stock.ticker).join(', ');
     }
+    for (const id of ['rank-content','reaction-rows','inline-market-comparison']) stampResearchResult(get(id), result.requestContext);
     get('rank-content').hidden = false;
     currentRanking = {...result, eventDate, userAnchor, firstAfter, rows:result.covered.map(stock=>{
       const prices = market.get(stock.ticker).prices;
@@ -406,8 +429,8 @@ async function runLocalAi(conciseRetry = false) {
   status.textContent = 'Generating AI analysis…';
   renderNewsAnalysis();
   try {
-    const response = await fetch(conciseRetry ? '/api/event-analysis?summary=1' : '/api/event-analysis',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(projectAiEvidence(evidence))});
+    const response = await fetchResearch(conciseRetry ? '/api/event-analysis?summary=1' : '/api/event-analysis',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(projectAiEvidence(evidence))}, result.requestContext);
     const data = await response.json();
     let analysis = data.analysis;
     let provider = 'Gemini';
@@ -424,6 +447,8 @@ async function runLocalAi(conciseRetry = false) {
     if (sequence !== analysisSequence) return;
     if (typeof analysis !== 'string' || !analysis.trim()) throw Error('The model returned no analysis.');
     get('ai-interpretation').textContent = analysis;
+    stampResearchResult(get('ai-result'), result.requestContext);
+    stampResearchResult(get('ai-interpretation'), result.requestContext);
     get('ai-result').hidden = false;
     status.textContent = 'Generated by ' + provider + ' from the selected article and observed market data.';
   } catch (error) {
@@ -469,6 +494,8 @@ function invalidateStudy() {
     clearArticleOutputs();
   }
   studySequence += 1;
+  stampResearchResult(get('study-results'), null);
+  stampResearchResult(get('study-rows'), null);
   get('study-results').hidden = true;
   get('study-button').disabled = false;
   get('study-status').textContent = '';
@@ -508,7 +535,7 @@ const today = new Intl.DateTimeFormat('en-CA', {
   timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit',
 }).format(new Date());
 const shift = (day, delta) => new Date(Date.parse(day) + delta * 86400000).toISOString().slice(0,10);
-const newsCutoff = shift(today,-7);
+const newsCutoff = shift(today,-RESEARCH_POLICY.newsLagDays);
 get('news-date').max = newsCutoff;
 get('news-from').max = newsCutoff;
 get('news-date').value = newsCutoff;
@@ -516,8 +543,13 @@ get('news-from').value = shift(newsCutoff,-23);
 get('study-end').value = today;
 get('study-start').value = new Date(Date.parse(today) - 6 * 86400000).toISOString().slice(0,10);
 
-function renderStudyStock(ticker, from, to, results, sequence) {
+function renderStudyStock(ticker, from, to, results, sequence, context) {
   const card = element('article');
+  if (context.analysisDate !== to || !context.symbols.includes(ticker) ||
+      results.some(entry=>entry.status === 'fulfilled' && !sameResearchContext(entry.value.requestContext, context))) {
+    throw Error('Research context does not match the stock-period evidence.');
+  }
+  stampResearchResult(card, context);
   card.append(element('h3', ticker));
   const [history, news, benchmark, peer] = results;
   let changes = [];
@@ -552,21 +584,21 @@ function renderStudyStock(ticker, from, to, results, sequence) {
       closes:history.value.bars,
       dailyMoves:changes.map(move => ({day:move.day, return:percent(move.value)})),
       references:[benchmark, peer].filter(entry => entry.status === 'fulfilled' && entry.value.bars.length >= 2)
-        .map(entry => entry.value),
+        .map(({value:{ticker,bars}}) => ({ticker,bars})),
       newsAvailable:news.status === 'fulfilled',
       news:stories.map((item, id) => ({
         id, title:item.title.slice(0,220), summary:item.description?.slice(0,340),
         publishedAt:item.publishedAt, publisher:item.publisher, tickers:item.tickers.slice(0,10),
       })),
     };
-    renderPeriodAnalysis(card, evidence, stories, sequence);
+    renderPeriodAnalysis(card, evidence, stories, sequence, context);
   } else {
     card.append(element('p','At least two daily closes are needed to rank news against price moves.'));
   }
   return card;
 }
 
-function renderPeriodAnalysis(card, evidence, stories, sequence) {
+function renderPeriodAnalysis(card, evidence, stories, sequence, context) {
   const newsList = element('ol');
   newsList.className = 'scrollable-content';
   newsList.tabIndex = 0;
@@ -591,14 +623,16 @@ function renderPeriodAnalysis(card, evidence, stories, sequence) {
     message.textContent = 'Generating AI analysis for this period…';
     newsStatus.textContent = 'Ranking available news with Gemini…';
     try {
-      const response = await fetch('/api/event-analysis', {
+      const response = await fetchResearch('/api/event-analysis', {
         method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(projectAiEvidence(evidence)),
-      });
+      }, context);
       const data = await response.json();
       if (!response.ok) throw Error(data.error || 'AI analysis is unavailable.');
       if (sequence !== studySequence) return;
       message.textContent = 'Generated by Gemini from observed prices and available news.';
       result.textContent = data.analysis;
+      stampResearchResult(result, context);
+      stampResearchResult(newsList, context);
       result.hidden = false;
       newsList.hidden = !data.rankedNews.length;
       newsList.replaceChildren(...data.rankedNews.map(({id, reason}) => {
@@ -632,18 +666,22 @@ get('study-button').addEventListener('click', async () => {
   const to = get('study-end').value;
   const tickers = [...selection];
   const message = get('study-status');
-  if (!tickers.length || !from || !to || from > to || to > today || Date.parse(to) - Date.parse(from) > 30 * 86400000) {
+  if (!tickers.length || !from || !to || from > to || to > today || Date.parse(to) - Date.parse(from) > (RESEARCH_POLICY.maxRangeDays - 1) * 86400000) {
     message.textContent = 'Select at least one stock and a date range of up to 31 days through today.';
     return;
   }
   get('study-button').disabled = true;
   get('study-results').hidden = false;
   const output = get('study-rows');
+  const context = newResearchContext(universe, {analysisDate:to, workflow:'stock-period', symbols:tickers, from, to});
+  stampResearchResult(get('study-results'), context);
+  stampResearchResult(output, context);
   output.replaceChildren();
   const histories = new Map();
   function loadHistory(ticker) {
     if (!histories.has(ticker)) {
-      histories.set(ticker, queryApi('/api/history',{ticker,from,to}).then(data => ({ticker, bars:data.bars})));
+      histories.set(ticker, queryApi('/api/history',{ticker,from:context.from,to:context.to},context)
+        .then(data => ({ticker, bars:data.bars, requestContext:data.requestContext})));
     }
     return histories.get(ticker);
   }
@@ -654,12 +692,12 @@ get('study-button').addEventListener('click', async () => {
     const peer = universe.find(stock => stock.ticker !== ticker && stock.sector === sector);
     const results = await Promise.allSettled([
       loadHistory(ticker),
-      queryApi('/api/news',query),
-      loadHistory('SPY'),
-      peer ? loadHistory(peer.ticker) : Promise.resolve({bars:[]}),
+      queryApi('/api/news',query,context),
+      loadHistory(RESEARCH_POLICY.benchmark),
+      peer ? loadHistory(peer.ticker) : Promise.resolve({bars:[],requestContext:context}),
     ]);
     if (sequence !== studySequence) return;
-    output.append(renderStudyStock(ticker,from,to,results,sequence));
+    output.append(renderStudyStock(ticker,from,to,results,sequence,context));
     const throttled = results.find(result => result.status === 'rejected' && result.reason.status === 429);
     if (throttled) {
       message.textContent = throttled.reason.message;
@@ -670,3 +708,4 @@ get('study-button').addEventListener('click', async () => {
   message.textContent = `Loaded ${tickers.length} stock research results. Choose a story to analyze observed returns.`;
   get('study-button').disabled = false;
 });
+

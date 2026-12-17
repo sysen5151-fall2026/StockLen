@@ -1,4 +1,5 @@
 import { isoDate } from './market-csv.mjs';
+import { RESEARCH_POLICY } from './request-context.mjs';
 
 export function hydrateSessions(sessions) {
   const market = new Map();
@@ -13,10 +14,14 @@ export function hydrateSessions(sessions) {
   return market;
 }
 
-export function rankReaction(universe, market, eventDate, sessions) {
+export function rankReaction(universe, market, eventDate, sessions, requestContext) {
+  if (requestContext && (requestContext.analysisDate !== eventDate || requestContext.horizon !== sessions ||
+      requestContext.symbols.length !== universe.length || universe.some(stock=>!requestContext.symbols.includes(stock.ticker)))) {
+    throw Error('Research context does not match the event ranking inputs.');
+  }
   const event = isoDate(eventDate);
-  if (![1, 3, 5].includes(sessions)) throw new Error('Choose a supported reaction window.');
-  const benchmark = market.get('SPY')?.prices;
+  if (!RESEARCH_POLICY.horizons.includes(sessions)) throw new Error('Choose a supported reaction window.');
+  const benchmark = market.get(RESEARCH_POLICY.benchmark)?.prices;
   if (!benchmark) throw new Error('SPY data are required to adjust returns for the broad market.');
   const dates = [...benchmark.keys()].sort();
   const before = dates.findLast(date => date < eventDate);
@@ -40,5 +45,6 @@ export function rankReaction(universe, market, eventDate, sessions) {
     covered.push({ ...stock, priceReturn, relative, magnitude: Math.abs(relative), volume: history.volumes.get(after) });
   }
   covered.sort((a, b) => b.magnitude - a.magnitude || a.ticker.localeCompare(b.ticker));
-  return { before, after, benchmarkReturn, covered, missing };
+  return { before, after, benchmarkReturn, covered, missing, ...(requestContext && {requestContext}) };
 }
+

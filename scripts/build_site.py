@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
 PRODUCT_ASSETS = (
     "dashboard.css", "event-dashboard.mjs", "event-ranking.mjs",
-    "market-csv.mjs", "news-ai.mjs", "universe.mjs",
+    "market-csv.mjs", "news-ai.mjs", "request-context.mjs", "universe.mjs",
 )
 
 def build():
@@ -22,3 +22,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+

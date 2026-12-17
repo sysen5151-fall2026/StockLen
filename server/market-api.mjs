@@ -1,4 +1,5 @@
 import { containedAnalysis, projectAiEvidence } from '../website/research/news-ai.mjs';
+import { RESEARCH_POLICY, configurationIdFor, readResearchContext, bindResearchResponse } from '../website/research/request-context.mjs';
 /** The browser reaches a same-site API. The licensed provider key stays server-side. */
 const provider = 'https://api.massive.com';
 const geminiModel = 'gemini-3.5-flash-lite';
@@ -6,7 +7,7 @@ const eastern = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',
 const localDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
 });
-const horizons = [1, 3, 5];
+const horizons = RESEARCH_POLICY.horizons;
 const dayMs = 86400000;
 
 class ApiError extends Error {
@@ -77,6 +78,7 @@ function articleRecord(article, start, end) {
 
 export function createMarketApi(universe, requestProvider = (url, options) => globalThis.fetch(url.href, options)) {
   const eligible = new Set(universe.map(stock => stock.ticker));
+  const appliedConfigurationId = configurationIdFor(universe);
 
   const cache = new Map();
   const pending = new Map();
@@ -108,7 +110,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     const grouped = path.startsWith('/v2/aggs/grouped/');
     const request = fetchMarketData(url, key).then(data => {
       if (grouped && Array.isArray(data.results)) {
-        data.results = data.results.filter(({T}) => T === 'SPY' || eligible.has(T?.replace('.', '-')));
+        data.results = data.results.filter(({T}) => T === RESEARCH_POLICY.benchmark || eligible.has(T?.replace('.', '-')));
       }
       if (activeKey === key) {
         cache.delete(id);
@@ -157,12 +159,12 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     const day = query.get('date');
     const lastDay = parseDay(day || easternDate(now));
     const firstDay = query.has('from') ? parseDay(query.get('from')) : day ? lastDay : new Date(+lastDay - 6 * dayMs);
-    if (+firstDay > +lastDay || +lastDay - +firstDay > 30 * dayMs || dateKey(lastDay) > easternDate(now)) {
+    if (+firstDay > +lastDay || +lastDay - +firstDay > (RESEARCH_POLICY.maxRangeDays - 1) * dayMs || dateKey(lastDay) > easternDate(now)) {
       throw new ApiError(400, 'Choose a news range of at most 31 days ending no later than today.');
     }
     const start = easternMidnight(firstDay);
     const end = easternMidnight(new Date(+lastDay + dayMs));
-    if (query.get('historical') === '1' && +lastDay > +parseDay(easternDate(now)) - 7 * dayMs) {
+    if (query.get('historical') === '1' && +lastDay > +parseDay(easternDate(now)) - RESEARCH_POLICY.newsLagDays * dayMs) {
       throw new ApiError(400, 'Choose news at least seven calendar days old.');
     }
     const ticker = query.get('ticker');
@@ -206,7 +208,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     const selected = [...new Set((query.get('symbols') ?? '').split(','))];
     if (!horizons.includes(horizon) || selected.length < 1 || selected.length > eligible.size
       || selected.some(symbol => !eligible.has(symbol))) throw new ApiError(400, 'Select 1–100 eligible stocks and a valid window.');
-    const requested = new Set(['SPY', ...selected]);
+    const requested = new Set([RESEARCH_POLICY.benchmark, ...selected]);
     const today = easternDate(now);
     if (dateKey(eventDate) >= today) throw new ApiError(422, 'Choose a historical event date with completed trading sessions.');
 
@@ -221,7 +223,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
         return requested.has(ticker) && Number.isFinite(c) && c > 0
           ? [{ ticker, close: c, volume: Number.isFinite(v) && v >= 0 ? v : null }] : [];
       });
-      return stocks.some(stock => stock.ticker === 'SPY') ? { day, stocks } : null;
+      return stocks.some(stock => stock.ticker === RESEARCH_POLICY.benchmark) ? { day, stocks } : null;
     }
 
     const event = +eventDate;
@@ -255,7 +257,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
     const ticker = query.get('ticker');
     const from = parseDay(query.get('from'));
     const to = parseDay(query.get('to'));
-    if (!(eligible.has(ticker) || ticker === 'SPY') || +from > +to || +to - +from > 30 * dayMs || dateKey(to) > easternDate(now)) {
+    if (!(eligible.has(ticker) || ticker === RESEARCH_POLICY.benchmark) || +from > +to || +to - +from > (RESEARCH_POLICY.maxRangeDays - 1) * dayMs || dateKey(to) > easternDate(now)) {
       throw new ApiError(400, 'Choose an eligible stock and a range of at most 31 days ending no later than today.');
     }
     const payload = await get('/v2/aggs/ticker/' + ticker.replace('-', '.') + '/range/1/day/' + dateKey(from) + '/' + dateKey(to), {
@@ -273,7 +275,7 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
   }
 
 
-  async function eventAnalysis(request, env) {
+  async function eventAnalysis(request, env, context) {
     const origin = request.headers.get('Origin');
     if (origin && origin !== new URL(request.url).origin) return Response.json({error:'Use AI analysis from StockLens.'},{status:403});
     if (request.method !== 'POST') return Response.json({error:'Method not allowed.'},{status:405});
@@ -283,9 +285,12 @@ export function createMarketApi(universe, requestProvider = (url, options) => gl
       if (payload.length > 180000) return Response.json({error:'Select fewer stocks to generate analysis.'},{status:413});
       const evidence = projectAiEvidence(JSON.parse(payload));
       const isPeriod = evidence?.kind === 'stock-period';
+      if (context && context.analysisDate !== (isPeriod ? evidence.to : evidence.dates?.analysisAnchorDate)) {
+        return Response.json({error:'The analysis date does not match the research context.'},{status:400});
+      }
       const valid = isPeriod
         ? eligible.has(evidence.ticker) && Array.isArray(evidence.closes)
-          && evidence.closes.length >= 2 && evidence.closes.length <= 31
+          && evidence.closes.length >= 2 && evidence.closes.length <= RESEARCH_POLICY.maxRangeDays
           && evidence.closes.every(bar => typeof bar.day === 'string' && Number.isFinite(bar.close) && bar.close > 0)
           && Array.isArray(evidence.news) && evidence.news.length <= 200
           && evidence.news.every(item => Number.isSafeInteger(item.id) && typeof item.title === 'string')
@@ -349,11 +354,13 @@ Preserve the supplied figures and distinguish percent from percentage points. Do
     }
   }
 
-  return async function route(request, env, now = new Date()) {
-    const url = new URL(request.url);
-    if (url.pathname === '/api/event-analysis') return eventAnalysis(request, env);
-    if (!['/api/news', '/api/market-window', '/api/history'].includes(url.pathname)) return null;
+  async function dataRoute(request, env, now, url, context) {
+    if (url.pathname === '/api/event-analysis') return eventAnalysis(request, env, context);
     if (request.method !== 'GET') return Response.json({ error: 'Method not allowed.' }, { status: 405 });
+    const routeDate = url.searchParams.get(url.pathname === '/api/history' ? 'to' : 'date');
+    if (context && context.analysisDate !== routeDate) {
+      return Response.json({error:'The query date does not match the research context.'},{status:400});
+    }
     if (!env.MASSIVE_API_KEY) {
       return Response.json({ error: 'The licensed market data connection is awaiting setup. This site does not use demo data.' }, { status: 503 });
     }
@@ -370,6 +377,21 @@ Preserve the supplied figures and distinguish percent from percentage points. Do
         status, headers: error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : {},
       });
     }
+  }
+
+  return async function route(request, env, now = new Date()) {
+    const url = new URL(request.url);
+    if (!['/api/news', '/api/market-window', '/api/history', '/api/event-analysis'].includes(url.pathname)) return null;
+    let context;
+    try {
+      context = readResearchContext(request.headers, appliedConfigurationId);
+    } catch (error) {
+      // Reject bad context before accessing a provider. Never echo malformed IDs.
+      return Response.json({error:error.message},{status:400,headers:{'Cache-Control':'no-store'}});
+    }
+    // Tag per caller after acquisition/cache lookup; shared provider cache holds data only.
+    return bindResearchResponse(await dataRoute(request, env, now, url, context), context);
   };
 }
+
 
