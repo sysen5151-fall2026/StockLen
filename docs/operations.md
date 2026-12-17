@@ -19,7 +19,7 @@ Visit http://127.0.0.1:8080. No third-party package installation or local data s
 2. Return home and choose Start with Stocks. Select one or more eligible stocks and a recent historical range. Compare displayed period movements with daily closes. If ranked articles are available, open one and inspect the inline analysis.
 3. Without keys, verify explicit limitations. Do not treat these as successful live results. Stop the local server and confirm it is no longer reachable.
 
-Record operator, commit, date, environment, actual results and assistance required. An independent operator has not yet signed off. Automated clean-runner checks do not replace this exercise.
+Record operator, commit, date, environment, actual results and assistance required. Yihan Zhou signed off as receiving maintainer on 2026-12-05, as reported by the project owner. Automated clean-runner checks do not replace this exercise.
 
 ## Data and known limits
 
@@ -40,7 +40,7 @@ Run `node scripts/run_fixture_demo.mjs` and open http://127.0.0.1:8081. No keys 
 
 ## Production maintainer status (IO.06)
 
-Use the owner or authorized maintainer account in the hosting management interface, select StockLens and inspect production Worker invocation logs. Filter to the affected API route and time window. Read timestamp, HTTP status and wall duration in milliseconds; do not export raw headers or request content. On 429, wait for the user-visible cooldown before retrying; verify that the next invocation returns 200 and results appear. On missing credentials or 502, inspect configuration and the relevant service status; retain calculated results and avoid repeated calls. The [December 7 live verification](ch13-live-interface-verification.md) demonstrates this pull-based status path, including a real 429 followed by successful recovery. Automated push notification and receiving-maintainer handover are not signed off.
+Use the owner or authorized maintainer account in the hosting management interface, select StockLens and inspect production Worker invocation logs. Filter to the affected API route and time window. Read timestamp, HTTP status and wall duration in milliseconds; do not export raw headers or request content. On 429, wait for the user-visible cooldown before retrying; verify that the next invocation returns 200 and results appear. On missing credentials or 502, inspect configuration and the relevant service status; retain calculated results and avoid repeated calls. The [December 7 live verification](ch13-live-interface-verification.md) demonstrates this pull-based status path, including a real 429 followed by successful recovery. The receiving maintainer signed off on the pull-based operating path. Automated push notification is outside this acceptance.
 
 ## Final handover and independent acceptance
 
@@ -48,11 +48,11 @@ The release owner records the source revision, hosted deployment version, receiv
 
 | Receiver check | Evidence to retain | Current evidence boundary |
 |---|---|---|
-| Build, operate, and stop | Record runtime versions, build and test commands, local startup, successful page load, shutdown, and any help needed. | Automated clean-runner and local verification exist. Independent receiving-maintainer sign-off remains open. |
+| Build, operate, and stop | Record runtime versions, build and test commands, local startup, successful page load, shutdown, and any help needed. | Automated clean-runner and local verification exist. Receiving-maintainer sign-off was recorded on 2026-12-05. |
 | Try both published workflows | Record one dated news event with matched stock/SPY results and one stocks-period request with an inline article analysis. Exercise the unavailable-AI or provider-cooldown path. | Innoslate [V-121](https://cloud.innoslate.com/cornell/p/659/database/entity/267730) and [V-141](https://cloud.innoslate.com/cornell/p/659/database/entity/267740) passed within their case scope. |
-| Check provider and maintainer interfaces | Record route, timestamp, outcome and recovery. Confirm the maintainer can locate the relevant request in the authorized console. | [Production evidence](ch13-live-interface-verification.md) shows the market, news and Gemini routes and owner-console recovery. Full provider scope and independent maintenance acceptance remain open. |
+| Check provider and maintainer interfaces | Record route, timestamp, outcome and recovery. Confirm the maintainer can locate the relevant request in the authorized console. | [Production evidence](ch13-live-interface-verification.md) shows the market, news and Gemini routes and owner-console recovery. Full provider scope remains open. Independent acceptance covers the documented pull-based maintenance path. |
 | Confirm service entitlements and disposition | Record the access arrangement, intended audience, permitted retention and display, support owner and approved data-disposal action. | See the [service-use record](service-use.md). Keep supplier approval separate from technical connectivity. |
-| Complete handover | The receiver records pass, fail or blocked for each activity and signs with date, role, revision, and any assistance or residual risks. | No independent sign-off is recorded here. |
+| Complete handover | The receiver records pass, fail or blocked for each activity and signs with date, role, revision, and any assistance or residual risks. | Yihan Zhou reported successful startup, operation, shutdown and review of throttling and recovery records on 2026-12-05, with no assistance beyond the guide, and accepted the handover. See [Innoslate V-135](https://cloud.innoslate.com/cornell/p/659/database/entity/267739). |
 
 ### Independent stakeholder MOE session
 
