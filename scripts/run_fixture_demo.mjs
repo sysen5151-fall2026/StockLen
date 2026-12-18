@@ -23,7 +23,7 @@ const api=createMarketApi(universe,async(url,options)=>{
  const [,ticker,from,to]=url.pathname.match(/ticker\/([^/]+)\/range\/1\/day\/([^/]+)\/([^/]+)/)||[];
  return Response.json({adjusted:true,results:days.filter(d=>d>=from&&d<=to).map(d=>({t:Date.parse(d+'T15:00:00Z'),c:price(ticker,d)}))});
 });
-const assets=new Set(['index.html','research/dashboard.css','research/event-dashboard.mjs','research/event-ranking.mjs','research/market-csv.mjs','research/news-ai.mjs','research/universe.mjs']);
+const assets=new Set(['index.html','research/dashboard.css','research/event-dashboard.mjs','research/event-ranking.mjs','research/market-csv.mjs','research/news-ai.mjs','research/request-context.mjs','research/universe.mjs']);
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,`http://${host}:${port}`);
